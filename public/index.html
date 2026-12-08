@@ -125,7 +125,7 @@
               <p class="axis-today-date" id="today-date"></p>
               <p class="cache-note" id="today-cache-note" hidden></p>
               <h1 class="axis-wordmark" id="home-title">Your sky today</h1>
-              <p class="axis-subtitle">The Moon, today’s sky, and your daily reading.</p>
+              <p class="axis-subtitle">Today’s reading, the Moon, and the sky behind them.</p>
               <p class="axis-timezone" id="today-timezone" hidden></p>
             </div>
           </div>
@@ -155,31 +155,6 @@
                something and want it for someone else. -->
 
 
-          <!-- THE MOON LEADS THE PAGE.
-               It is the only section that needs no account, no saved chart and
-               no reading — it is the same sky for everyone who opens the app.
-               That is exactly why it can hold the top while the personal
-               reading loads underneath it: a first-time visitor sees something
-               true and finished immediately, instead of a shimmer.
-
-               The scene shell is always present so the layout does not shift
-               when canonical data arrives. The drawing is decorative; every
-               fact it depicts is also written beside it. -->
-          <section class="axis-card axis-rise-3" id="today-moon" aria-labelledby="today-moon-title" hidden>
-            <!-- No Refresh control: "right now" is a promise the panel should
-                 keep by itself. It re-reads the sky whenever the app is opened
-                 or returned to, so the only way to see a stale Moon is to
-                 watch this screen for long enough that it stops being now. -->
-            <div class="moon-head">
-              <!-- Visually hidden: the hero below prints this same line as its
-                   kicker. Removing the heading outright would strip the card of
-                   its accessible name, which aria-labelledby depends on. -->
-              <h2 class="axis-section-title sr-only" id="today-moon-title">The Moon right now</h2>
-            </div>
-            <div class="moon-status" id="moon-status" role="status" aria-live="polite"></div>
-            <div id="today-moon-body"></div>
-          </section>
-
           <!-- Recoverable saved-chart error. Never mistaken for "you have no
                chart" — that distinction is why this element exists at all. -->
           <div class="axis-chart-error" id="today-chart-error" role="alert" hidden>
@@ -187,7 +162,12 @@
             <button type="button" class="o-btn o-btn--secondary o-btn--sm" id="today-chart-retry">Try again</button>
           </div>
 
-          <!-- The reading. -->
+          <!-- THE DAILY SIGNAL LEADS THE PAGE.
+               The reading is what Today is for. Signed in, it is your own,
+               written against your chart; signed out, it is the reading for
+               the shared sky, composed on the server from the engine's facts
+               and labelled as everyone's. Either way the first thing on the
+               screen is a finished, true sentence about today. -->
           <div id="today-fortune" class="axis-rise-2"><div class="axis-shimmer" style="height:240px"></div></div>
 
           <!-- Sharing the reading as an image. Mounted by the app once there
@@ -207,6 +187,28 @@
               <span class="sr-only" id="today-chart-name">My Chart</span>
             </div>
           </div>
+
+          <!-- THE MOON, MEASURED. (2026-12-08: the reading leads now.)
+               The Moon held the top of Today from 2026-08-28 because it was
+               the only thing true for everyone without an account. The Daily
+               Signal above is now true for everyone too, so the page opens on
+               a reading and the Moon becomes what it is best at: a measurement.
+               One number, its phase, and when the next lunation is exact. -->
+          <section class="axis-card axis-rise-3 today-moon" id="today-moon" aria-labelledby="today-moon-title" hidden>
+            <!-- No Refresh control: "right now" is a promise the panel should
+                 keep by itself. It re-reads the sky whenever the app is opened
+                 or returned to, so the only way to see a stale Moon is to
+                 watch this screen for long enough that it stops being now. -->
+            <div class="moon-head">
+              <!-- Visually hidden: the hero below prints this same line as its
+                   kicker. Removing the heading outright would strip the card of
+                   its accessible name, which aria-labelledby depends on. -->
+              <h2 class="axis-section-title sr-only" id="today-moon-title">The Moon right now</h2>
+            </div>
+            <div class="moon-status" id="moon-status" role="status" aria-live="polite"></div>
+            <div id="today-moon-body"></div>
+          </section>
+
 
           <!-- ── The week ──────────────────────────────────────────────────
                Seven days ending today. Each one says whether Orbit Axis wrote

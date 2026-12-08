@@ -4158,7 +4158,7 @@ function wireSavedCharts() {
         AXIS.lastSky = r.sky;
         AXIS.lastHighlights = r.highlights || [];
         AXIS.lastMoon = r.moon || null;
-        axisRenderSky(r.sky, { highlights: r.highlights, moon: r.moon });
+        axisRenderSky(r.sky, { highlights: r.highlights, moon: r.moon, signal: r.signal });
       } catch {
         axisRenderSkyError("We still couldn't reach the current sky. Your reading above is unaffected.");
       }
@@ -7517,7 +7517,7 @@ async function axisLoadToday() {
     AXIS.lastHighlights = r.highlights || [];
     AXIS.lastMoon = r.moon || null;
     try {
-      axisRenderSky(r.sky, { highlights: r.highlights, moon: r.moon });
+      axisRenderSky(r.sky, { highlights: r.highlights, moon: r.moon, signal: r.signal });
     } catch (error) {
       // A render defect is ours, and must not be reported as a network problem.
       console.error("[orbit] current sky failed to render", { stage: "render", message: error?.message });
@@ -7740,22 +7740,30 @@ function axisRenderFortune(F) {
   const closing = axisFortuneClosing(F);
   const dateLabel = axisFortuneDate(F);
 
-  // The title sits ABOVE the cards, so the day has a name before it has detail.
-  const heading = `
-    <header class="fortune-head">
-      <p class="fortune-head__eyebrow">Today’s Fortune</p>
-      <p class="fortune-head__date">${esc(dateLabel)}</p>
-      <h2 class="fortune-head__title">${esc(F.mood_headline || axisFortuneTitle(F))}</h2>
-      <p class="fortune-head__note">Symbolic reflection, never prediction.</p>
-    </header>`;
+  // The day's reading leads as the Daily Signal: the headline the engine
+  // wrote, the Overall reading in full, what it stands on, and one question.
+  // The Overall card is therefore not repeated in the deck below it.
+  AXIS.readingMode = "personal";
+  const overall = cards.find((card) => card.primary);
+  const deck = cards.filter((card) => !card.primary);
+  const factors = (Array.isArray(F.factors) ? F.factors : [])
+    .map((f) => f.simple || "").filter(Boolean).slice(0, 4);
+  const heading = axisSignalHtml({
+    scope: `Your reading · ${dateLabel}`,
+    headline: F.mood_headline || axisFortuneTitle(F),
+    headlineId: "fortune-title",
+    body: overall?.body || "",
+    basis: factors.map((text) => ({ label: text })),
+    reflection: AXIS.lastSignal?.reflection || "",
+  });
 
-  const slides = cards.map((card, index) => `
+  const slides = deck.map((card, index) => `
     <button type="button"
             class="fortune-card2${card.primary ? " fortune-card2--primary" : ""}${card.caution ? " fortune-card2--caution" : ""}"
             id="fortune-card-${esc(card.id)}"
             data-fortune-open="${esc(card.id)}"
             data-chip="${fortuneCardHasChip(card) ? "yes" : "no"}"
-            aria-label="${esc(card.label)}, ${index + 1} of ${cards.length}. Open full reading.">
+            aria-label="${esc(card.label)}, ${index + 1} of ${deck.length}. Open full reading.">
       <!-- Reserved for the artwork that is coming. Empty and zero-height until
            there is something to put in it, so the deck does not sit on a band
            of nothing in the meantime. -->
@@ -7773,16 +7781,17 @@ function axisRenderFortune(F) {
       <span class="fortune-card2__more" aria-hidden="true">Open</span>
     </button>`).join("");
 
-  const dots = cards.map((card, index) => `
+  const dots = deck.map((card, index) => `
     <button type="button" class="fortune-dot${index === 0 ? " is-current" : ""}"
             data-goto="${index}" aria-label="${esc(card.label)}"></button>`).join("");
 
   $("#today-fortune").innerHTML = `
     <section class="fortune" aria-labelledby="fortune-title">
-      ${heading.replace('class="fortune-head__title"', 'class="fortune-head__title" id="fortune-title"')}
+      ${heading}
       <div class="fortune-deck">
+        <p class="fortune-deck__title">More from your reading</p>
         <div class="fortune-deck__track" id="fortune-track"
-             role="group" aria-label="Your reading, ${cards.length} cards. Each card opens its full explanation.">
+             role="group" aria-label="More from your reading, ${deck.length} cards. Each card opens its full explanation.">
           ${slides}
         </div>
         <div class="fortune-deck__dots" id="fortune-dots" role="tablist" aria-label="Reading cards">${dots}</div>
@@ -7791,7 +7800,7 @@ function axisRenderFortune(F) {
       <p class="fortune-disclaimer">Symbolic reflection — never prediction, medical, financial, legal, or relationship advice.</p>
     </section>`;
 
-  wireFortuneDeck(cards.length);
+  wireFortuneDeck(deck.length);
   mountShareControls();
 }
 
@@ -7936,6 +7945,10 @@ function axisRenderSky(sky, extras = {}) {
   const tzEl = $("#today-timezone");
   if (tzEl) { tzEl.textContent = tzLabel; tzEl.hidden = !tzLabel; }
 
+  // The shared-sky reading. Kept even when a personal reading is on screen,
+  // because the personal Signal borrows its reflection question.
+  AXIS.lastSignal = extras.signal || null;
+  if (AXIS.readingMode === "universal") axisRenderSetup(AXIS.setupMessage);
   axisRenderMoon(extras.moon || null, sky);
   axisRenderHighlights(extras.highlights || []);
   axisRenderTechnicalSky(sky);
@@ -7962,15 +7975,29 @@ function axisRenderMoon(moon, sky) {
   const visual = scene ? moonSceneHtml(scene) : moonSceneUnavailableHtml();
 
   const illum = illuminationLabel(moon.illumination);
+  // Measured, then explained (docs/voice.md): the illumination as a number,
+  // and the phase as words. The number is the engine's, never a score.
+  const facts = [illum, moon.direction].filter(Boolean);
+  const measure = illum
+    ? `<span class="moon-measure__num">${esc(illum.split(" ")[0])}</span>
+       <span class="moon-measure__unit">${esc(["illuminated", moon.direction].filter(Boolean).join(" · "))}</span>`
+    : esc(facts.join(" · "));
+  // The phase the Moon is in NOW and the moment the next one is exact are two
+  // facts. Printed as "New Moon · waning" beside "Next New Moon today" they
+  // read as a contradiction, so the event carries its own exact time.
+  const at = clockFromLocalIso(moon.nextEvent?.time_iso);
   const next = moon.nextEvent
-    ? `<p class="moon-state__next">Next ${esc(moon.nextEvent.kind)} ${esc(moon.nextEvent.when)}.</p>`
+    ? `<p class="moon-state__next">${moon.nextEvent.days <= 0
+        ? `${esc(moon.nextEvent.kind)} exact today${at ? ` at ${esc(at)}` : ""}.`
+        : `Next ${esc(moon.nextEvent.kind)} ${esc(moon.nextEvent.when)}${moon.nextEvent.days === 1 && at ? ` at ${esc(at)}` : ""}.`}</p>`
     : `<p class="moon-state__next">The next lunar event isn’t available right now.</p>`;
 
   body.innerHTML = `
-    <div class="moon-state moon-state--hero">
-      ${visual}
+    <div class="moon-state moon-state--measure">
+      <div class="moon-measure__visual">${visual}</div>
       <div class="moon-state__text">
         <p class="moon-state__kicker">The Moon right now</p>
+        <p class="moon-measure">${measure}</p>
         <p class="moon-state__phase">${
           // Without a phase name the " in Pisces" suffix used to render on its
           // own, leaving a heading that began mid-sentence.
@@ -7979,16 +8006,8 @@ function axisRenderMoon(moon, sky) {
             : (moon.sign ? `The Moon in ${esc(moon.sign)}` : "The Moon right now")
         }</p>
         ${moon.phase ? "" : `<p class="moon-state__facts">The phase name isn’t available right now.</p>`}
-        <p class="moon-state__facts">${
-          [illum, moon.direction].filter(Boolean).map(esc).join(" · ")
-        }</p>
-        <p class="moon-state__meaning">${esc(moon.meaning)}</p>
         ${next}
-        <!-- Both caveats, in ONE line of small print rather than two
-             paragraphs. Trimmed on request, but not dropped: the drawing shows
-             a Moon that is not oriented the way you would actually see it, and
-             saying so is the difference between a simplification and a picture
-             that quietly misleads. -->
+        <p class="moon-state__meaning">${esc(moon.meaning)}</p>
         <details class="moon-explainer">
           <summary>About this Moon</summary>
           <p class="moon-state__note">Not your birth chart's Moon. ${esc(ORIENTATION_NOTE)}</p>
@@ -8106,7 +8125,7 @@ async function moonRefreshSky({ quiet = false } = {}) {
     AXIS.lastSky = r.sky;
     AXIS.lastHighlights = r.highlights || [];
     AXIS.lastMoon = r.moon || null;
-    axisRenderSky(r.sky, { highlights: r.highlights, moon: r.moon });
+    axisRenderSky(r.sky, { highlights: r.highlights, moon: r.moon, signal: r.signal });
     MOON.syncedAt = Date.now();
     if (!quiet) moonStatus("The current sky is up to date.");
     else moonStatus("");
@@ -8236,18 +8255,36 @@ function axisRenderTechnicalSky(sky) {
  */
 function axisRenderSetup(message = "Orbit Axis reads today's sky against your birth chart. Create one and your daily reading appears here.") {
   const signedIn = authSignedIn();
+  // Without a chart, Today still opens on a reading: the shared sky's, from
+  // the server, labelled as everyone's. The sky request re-renders this when
+  // it lands (see axisRenderSky), so a slow sky never leaves the slot blank.
+  AXIS.readingMode = "universal";
+  AXIS.setupMessage = message;
+  const sig = AXIS.lastSignal;
+  const signal = sig
+    ? axisSignalHtml({
+        scope: "Everyone’s reading · the same sky for all",
+        headline: sig.headline,
+        headlineId: "signal-title",
+        body: sig.body,
+        basis: sig.basis || [],
+        reflection: sig.reflection,
+      })
+    : `<h2 class="sr-only" id="signal-title">The Daily Signal</h2>
+       <div class="axis-shimmer" style="height:200px" role="status" aria-label="Loading today’s reading"></div>`;
   $("#today-fortune").innerHTML = `
-    <div class="fortune-card">
-      <h2>${signedIn ? "Create your birth chart" : "Your chart makes it personal"}</h2>
-      <div class="fortune-setup">
-        <p>${esc(signedIn ? message : "Add your birth details to see how today’s sky relates to your chart.")}</p>
-        ${signedIn ? "" : sampleReadingHtml()}
+    <section class="fortune fortune--universal" aria-labelledby="signal-title">
+      ${signal}
+      <!-- ONE call to action. The example reading that used to sit here went
+           too: a real reading for today now sits directly above. -->
+      <div class="signal-cta">
+        <p class="signal-cta__text">${esc(signedIn ? message : "Add your birth details and the Signal is written against your chart, not just the shared sky.")}</p>
         <button type="button" class="o-btn o-btn--primary" id="oa-open-chart-form">
-          ${signedIn ? "Create your birth chart" : "Create my chart — free"}
+          ${signedIn ? "Create your birth chart" : "Make it personal"}
         </button>
-        ${signedIn ? "" : `<p class="fortune-card__sub">Free account. No payment details needed.</p>`}
+        ${signedIn ? "" : `<p class="signal-cta__sub">Free account. No payment details needed.</p>`}
       </div>
-    </div>`;
+    </section>`;
   $("#oa-open-chart-form")?.addEventListener("click", () => {
     // The account is what the chart form needs, so the ask happens here rather
     // than under a Save button the visitor can only reach by filling in a form
@@ -8255,6 +8292,50 @@ function axisRenderSetup(message = "Orbit Axis reads today's sky against your bi
     if (!requireAccount("chart")) return;
     openChartForm(state.charts.length === 0 ? "first" : "add");
   });
+}
+
+/**
+ * The Daily Signal: one reading, in three layers.
+ *
+ *   1. the reading itself, readable without a tap;
+ *   2. what it stands on, folded: the engine facts behind the words;
+ *   3. one question to take into the day.
+ *
+ * Personal and universal readings share this shape so they read as the same
+ * feature, and the scope line says which one is on screen.
+ */
+function axisSignalHtml({ scope, headline, headlineId, body, basis = [], reflection = "" }) {
+  const facts = basis.filter((b) => b && b.label);
+  return `
+    <header class="fortune-head signal">
+      <p class="fortune-head__eyebrow signal__label">The Daily Signal</p>
+      <p class="fortune-head__date signal__scope">${esc(scope)}</p>
+      <h2 class="fortune-head__title signal__headline" id="${esc(headlineId)}">${esc(headline)}</h2>
+      ${body ? `<p class="signal__body">${esc(body)}</p>` : ""}
+      ${facts.length ? `
+        <details class="signal__basis">
+          <summary>What this stands on</summary>
+          <ul class="signal__facts">${facts.map((f) => `
+            <li>${f.href
+              ? `<a href="${esc(f.href)}">${esc(f.label)}</a>`
+              : `<span>${esc(f.label)}</span>`}${f.detail ? `<span class="signal__fact-detail">${esc(f.detail)}</span>` : ""}</li>`).join("")}
+          </ul>
+          <p class="signal__how">Calculated by Orbit’s astronomy engine. Nothing in this reading is written by an AI model.</p>
+        </details>` : ""}
+      ${reflection ? `
+        <div class="signal__reflect">
+          <p class="signal__reflect-label">To sit with</p>
+          <p class="signal__reflect-q">${esc(reflection)}</p>
+        </div>` : ""}
+    </header>`;
+}
+
+/** "4:51 PM", read off an ISO string whose offset is already local. */
+function clockFromLocalIso(iso) {
+  const m = /[T](\d{2}):(\d{2})/.exec(String(iso || ""));
+  if (!m) return null;
+  const h = Number(m[1]);
+  return `${((h + 11) % 12) + 1}:${m[2]} ${h >= 12 ? "PM" : "AM"}`;
 }
 
 /* ── The week strip ───────────────────────────────────────────────────────

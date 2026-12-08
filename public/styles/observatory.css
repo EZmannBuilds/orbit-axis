@@ -611,3 +611,181 @@ body { font-family: var(--font-text); }
 }
 .moon-state--hero .moon-scene { border: 0; background: none; box-shadow: none; outline: 0; }
 :root[data-theme="light"] .moon-state--hero .moon-scene, :root:not([data-theme="light"]) .moon-state--hero .moon-scene { box-shadow: none; }
+
+/* ── Today, rebuilt around the Daily Signal (2026-12-08) ────────────────────
+   The reading leads; the Moon follows as a measurement. Phone values from the
+   UI review: a 32–36pt serif headline, 17/24 body, 24pt between sections, and
+   tabular numerals for anything the engine measured. */
+#today-fortune { padding-top: var(--space-md); }
+#today-fortune::before { display: none; }       /* first section: no rule above it */
+
+.signal { margin-bottom: var(--space-lg); }
+.signal__label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--obs-accent);
+}
+.signal__scope {
+  margin: 4px 0 var(--space-md);
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.fortune-head__title.signal__headline {
+  margin: 0 0 var(--space-md);
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: clamp(2rem, 8.5vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  color: var(--color-primary);
+  max-width: 22ch;
+}
+.signal__body {
+  margin: 0;
+  font-size: 17px;
+  line-height: 24px;
+  color: var(--color-primary);
+  max-width: 60ch;
+}
+.signal__basis { margin-top: var(--space-md); }
+.signal__basis summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 15px;
+  color: var(--color-accent);
+}
+.signal__facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 0.5px solid var(--color-border);
+}
+.signal__facts li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding-block: 12px;
+  border-bottom: 0.5px solid var(--color-border);
+  font-size: 15px;
+  color: var(--color-primary);
+}
+.signal__facts a { color: var(--color-primary); text-decoration-color: var(--color-border-strong); }
+.signal__fact-detail {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--color-secondary);
+}
+.signal__how { margin: 10px 0 0; font-size: 13px; color: var(--color-muted); max-width: 60ch; }
+.signal__reflect {
+  margin-top: var(--space-lg);
+  padding: 16px 18px;
+  border: 0.5px solid var(--color-border-strong);
+  border-radius: 16px;
+}
+.signal__reflect-label { margin: 0 0 6px; font-size: 13px; color: var(--color-secondary); }
+.signal__reflect-q {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 300;
+  font-size: 1.25rem;
+  line-height: 1.35;
+  color: var(--color-primary);
+}
+
+/* One call to action, under the universal reading. */
+.signal-cta {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding-top: var(--space-lg);
+  border-top: 0.5px solid var(--color-border);
+}
+.signal-cta__text { margin: 0; font-size: 15px; line-height: 1.5; color: var(--color-secondary); max-width: 52ch; }
+.signal-cta .o-btn { min-height: 44px; }
+.signal-cta__sub { margin: 0; font-size: 13px; color: var(--color-muted); }
+
+.fortune-deck__title { margin: 0 0 var(--space-sm); font-size: 13px; color: var(--color-secondary); }
+@media (min-width: 900px) {
+  .fortune-deck__track { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+/* The Moon, measured: a 96pt disc, one number, the phase, the event time. */
+#today-moon { padding-top: var(--space-xl); }
+#today-moon::before {
+  content: "";
+  position: absolute; top: 0; left: 0; right: 30%;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(217, 189, 132, 0.55), transparent);
+}
+.moon-state.moon-state--measure {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.moon-measure__visual { width: 96px; }
+.moon-state--measure .moon-measure__visual .moon-scene {
+  width: 100%;
+  min-width: 0;                /* the base scene insists on 132px */
+  height: auto;
+  aspect-ratio: 1 / 1;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.moon-measure__visual .moon-scene__sky,
+.moon-measure__visual .moon-scene__stars,
+.moon-measure__visual .moon-scene__shoot,
+.moon-measure__visual .moon-scene__earth { display: none; }
+.moon-measure__visual .moon-scene__moon { top: 0; left: 0; width: 100%; transform: none; animation: none; }
+.moon-state--measure .moon-state__kicker {
+  display: block;
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--color-secondary);
+}
+.moon-measure { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.moon-measure__num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  font-size: 2.5rem;
+  line-height: 1;
+  color: var(--color-primary);
+}
+.moon-measure__unit { font-size: 15px; color: var(--color-secondary); }
+.moon-state--measure .moon-state__phase {
+  margin: 8px 0 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.375rem;
+  line-height: 1.25;
+  color: var(--color-primary);
+}
+.moon-state--measure .moon-state__next {
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--obs-accent);
+}
+.moon-state--measure .moon-state__meaning {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-secondary);
+}
+.moon-state--measure .moon-state__actions { margin-top: 4px; }
+@media (max-width: 380px) {
+  .moon-state.moon-state--measure { grid-template-columns: 72px minmax(0, 1fr); gap: 14px; }
+  .moon-measure__visual { width: 72px; }
+}
