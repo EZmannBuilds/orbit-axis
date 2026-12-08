@@ -26,7 +26,7 @@
   --obs-ink: #eef0f7;
   --obs-ink-2: #b1b7cc;
   --obs-ink-3: #828aa4;
-  --obs-cyan: #79e3ff;
+  --obs-accent: #b9a7ff; /* one accent: Orbit violet (was cyan, retired 2026-12-08) */
   --obs-violet: #a796ff;
   --obs-gold: #d9bd84;
   --obs-line: rgba(160, 180, 255, 0.13);
@@ -38,10 +38,10 @@
   --color-muted: var(--obs-ink-3);
   --color-border: var(--obs-line);
   --color-border-strong: rgba(160, 180, 255, 0.26);
-  --color-accent: var(--obs-cyan);
+  --color-accent: var(--obs-accent);
   --color-accent-hover: #b6f1ff;
-  --color-accent-soft: rgba(121, 227, 255, 0.1);
-  --color-accent-border: rgba(121, 227, 255, 0.4);
+  --color-accent-soft: rgba(185, 167, 255, 0.1);
+  --color-accent-border: rgba(185, 167, 255, 0.4);
   --color-on-accent: #04101a;
   --glass-bg: rgba(4, 6, 15, 0.7);
   --glass-border: rgba(160, 180, 255, 0.08);
@@ -53,7 +53,7 @@
   --obs-ink: #121628;
   --obs-ink-2: #3f4660;
   --obs-ink-3: #636a83;
-  --obs-cyan: #0a6f87;
+  --obs-accent: #5b3fd0;
   --obs-violet: #5b3fd0;
   --obs-gold: #8f6d2c;
   --obs-line: rgba(18, 22, 40, 0.12);
@@ -65,7 +65,7 @@
   --color-muted: var(--obs-ink-3);
   --color-border: var(--obs-line);
   --color-border-strong: rgba(18, 22, 40, 0.24);
-  --color-accent: var(--obs-cyan);
+  --color-accent: var(--obs-accent);
   --color-accent-hover: #075a6e;
   --color-accent-soft: rgba(10, 111, 135, 0.08);
   --color-accent-border: rgba(10, 111, 135, 0.4);
@@ -91,8 +91,8 @@ body { font-family: var(--font-text); }
   background-attachment: fixed;
   background-repeat: no-repeat;
 }
-:root:not([data-theme="light"]) ::selection { background: rgba(121, 227, 255, 0.26); color: #fff; }
-:root:not([data-theme="light"]) { caret-color: var(--obs-cyan); accent-color: var(--obs-cyan); }
+:root:not([data-theme="light"]) ::selection { background: rgba(185, 167, 255, 0.26); color: #fff; }
+:root:not([data-theme="light"]) { caret-color: var(--obs-accent); accent-color: var(--obs-accent); }
 
 /* ── Type system ─────────────────────────────────────────────────────────── */
 .axis-wordmark,
@@ -121,7 +121,7 @@ body { font-family: var(--font-text); }
 }
 .axis-today-date,
 .moon-state__facts,
-.o-timeline__date { color: var(--obs-cyan); }
+.o-timeline__date { color: var(--obs-accent); }
 .axis-today-date { font-size: 11.5px; text-transform: uppercase; }
 .moon-state__facts { font-size: 12px; text-transform: uppercase; }
 
@@ -202,7 +202,7 @@ body { font-family: var(--font-text); }
   background: var(--obs-ink);
   color: var(--obs-void);
   border-color: transparent;
-  box-shadow: 0 10px 24px -14px rgba(121, 227, 255, 0.55);
+  box-shadow: 0 10px 24px -14px rgba(185, 167, 255, 0.55);
 }
 .o-btn--primary:hover:not(:disabled) { background: #ffffff; }
 .o-btn--secondary {
@@ -237,7 +237,7 @@ body { font-family: var(--font-text); }
 .subnav .o-segment--block a[aria-current="page"] {
   background: none;
   color: var(--obs-ink);
-  box-shadow: inset 0 -2px 0 var(--obs-cyan);
+  box-shadow: inset 0 -2px 0 var(--obs-accent);
 }
 
 /* Chart's own sub-navigation follows the same underline pattern. */
@@ -250,7 +250,7 @@ body { font-family: var(--font-text); }
   color: var(--obs-ink-3); box-shadow: none; font-weight: 400;
 }
 .chart-subnav a[aria-current="page"] {
-  background: none; color: var(--obs-ink); box-shadow: inset 0 -2px 0 var(--obs-cyan);
+  background: none; color: var(--obs-ink); box-shadow: inset 0 -2px 0 var(--obs-accent);
 }
 .o-card-head h2, .o-card-head h3, .chart-empty h2, .chart-empty h3, #me h2 {
   font-family: var(--font-serif); font-weight: 300; letter-spacing: -0.015em;
@@ -258,7 +258,7 @@ body { font-family: var(--font-text); }
 
 /* ── Sky: an open, continuous timeline ───────────────────────────────────── */
 .o-timeline__date { white-space: normal; line-height: 1.35; }
-.o-timeline__item::before { background: linear-gradient(180deg, rgba(121, 227, 255, 0.4), var(--color-border) 75%); }
+.o-timeline__item::before { background: linear-gradient(180deg, rgba(185, 167, 255, 0.4), var(--color-border) 75%); }
 .o-card-head { padding-bottom: var(--space-sm); }
 
 /* ── Navigation ──────────────────────────────────────────────────────────── */
@@ -347,21 +347,111 @@ body { font-family: var(--font-text); }
 .placement__rx { text-decoration: none; color: var(--obs-gold, #a1730a); font-size: 12px; }
 .placement__pos { font-family: var(--font-mono); font-size: 12.5px; color: var(--color-secondary); font-variant-numeric: tabular-nums; }
 
-/* Sky: geocentric orbit view above the timeline */
+/* ── Sky Explorer (public/sky-explorer.js) ────────────────────────────────
+   One component for Your sky and Everyone's sky. Phone first: a 335pt stage,
+   10–18pt orbs, 44pt hit regions, a bottom sheet with medium/large detents.
+   Wide screens put the sheet beside the stage as a panel. Violet means "you
+   can act on this" and nothing else: the selection ring, links, controls. */
 .sky-orbit { margin: var(--space-md) 0 var(--space-lg); }
-.sky-orbit__art { display: flex; justify-content: center; }
-.orb { width: min(270px, 78vw); height: auto; }
-.orb__track { fill: none; stroke: var(--color-border-strong); stroke-width: 0.7; }
-.orb__sign { fill: var(--color-muted); text-anchor: middle; dominant-baseline: central; }
-.orb__body { fill: var(--color-primary); }
-.orb__body--sun { fill: var(--obs-gold, #d9bd84); }
-.orb__body--moon { fill: var(--color-accent); }
-.orb__earth { fill: none; stroke: var(--color-accent); stroke-width: 1.4; }
-.sky-orbit figcaption {
-  margin-top: var(--space-sm); text-align: center;
-  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase;
-  color: var(--color-muted);
+.sx { display: grid; gap: 12px; position: relative; }
+.sx__stage { position: relative; display: flex; justify-content: center; }
+.sx__svg { width: min(335px, 100%); aspect-ratio: 1; height: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: pointer; overflow: hidden; }
+.sx.is-zoomed .sx__svg { cursor: grab; }
+.sx__signs text { fill: var(--color-secondary); font-size: 15px; text-anchor: middle; dominant-baseline: central; }
+.sx__signs line { stroke: var(--color-border-strong); stroke-width: 0.8; }
+.sx__tracks circle { fill: none; stroke: var(--color-border-strong); stroke-width: 0.6; }
+.sx__earth { fill: var(--color-bg, #04060f); stroke: var(--color-secondary); stroke-width: 1.2; }
+.sx__hit { fill: transparent; }
+.sx__orb { fill: var(--color-primary); }
+.sx__body--sun .sx__orb { fill: var(--obs-gold, #d9bd84); }
+.sx__body.is-rx .sx__orb { fill: var(--color-secondary); }
+.sx__glyph { fill: var(--obs-void, #04060f); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.sx__body:focus { outline: none; }
+.sx__body:focus-visible .sx__orb { stroke: var(--color-accent); stroke-width: 2; }
+.sx__select circle { fill: none; stroke: var(--color-accent); }
+.sx__chooser {
+  position: absolute; inset: auto 50% 12px auto; transform: translateX(50%);
+  display: flex; gap: 8px; align-items: center; padding: 8px 10px;
+  background: var(--color-surface-elevated); border: 0.5px solid var(--color-border-strong); border-radius: 14px;
 }
+.sx__chooser p { margin: 0 4px 0 0; font-size: 13px; color: var(--color-secondary); }
+.sx__chooser button { min-height: 44px; padding: 0 12px; border-radius: 999px; border: 0.5px solid var(--color-accent-border); background: none; color: var(--color-primary); font: inherit; font-size: 15px; }
+.sx__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.sx__time { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--color-secondary); font-variant-numeric: tabular-nums; }
+.sx__live { width: 7px; height: 7px; border-radius: 50%; background: var(--signal-green, #30d158); flex: none; }
+.sx__live.is-stale { background: var(--color-muted); }
+.sx__zoom { display: flex; gap: 6px; }
+.sx__btn {
+  min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 999px;
+  border: 0.5px solid var(--color-border-strong); background: none; color: var(--color-accent);
+  font: inherit; font-size: 17px; line-height: 1;
+}
+.sx__btn--text { font-size: 15px; }
+.sx__note { margin: 0; text-align: center; font-size: 13px; color: var(--color-muted); }
+.sx__list { list-style: none; margin: 4px 0 0; padding: 0; border-top: 0.5px solid var(--color-border); }
+.sx__row {
+  width: 100%; min-height: 48px; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  padding: 6px 2px; background: none; border: 0; border-bottom: 0.5px solid var(--color-border); color: var(--color-primary);
+  font: inherit; font-size: 17px; text-align: left; cursor: pointer;
+}
+.sx__row.is-selected { box-shadow: inset 3px 0 0 var(--color-accent); }
+.sx__row-glyph { font-family: "Apple Symbols", "Noto Sans Symbols 2", serif; font-size: 19px; color: var(--color-secondary); text-align: center; }
+.sx__row-pos { font-size: 15px; color: var(--color-secondary); font-variant-numeric: tabular-nums; }
+.sx__row-pos b { color: var(--color-primary); font-weight: 600; }
+.sx__rx { margin-left: 6px; font-size: 13px; color: var(--obs-gold, #d9bd84); }
+
+/* The sheet: bottom sheet on phones */
+.sx-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+  max-height: calc(360px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column;
+  background: var(--color-surface-elevated, #151925);
+  border-top: 0.5px solid var(--color-border-strong);
+  border-radius: 20px 20px 0 0;
+  padding: 0 20px env(safe-area-inset-bottom);
+  transform: translateY(100%); transition: transform 240ms cubic-bezier(.2,.8,.2,1), max-height 240ms ease;
+}
+.sx-sheet.is-open { transform: none; }
+.sx-sheet[data-detent="large"] { max-height: calc(100dvh - env(safe-area-inset-top) - 56px); }
+.sx-sheet__handle { position: relative; display: flex; justify-content: center; align-items: center; min-height: 44px; touch-action: none; }
+.sx-sheet__grabber { width: 88px; height: 44px; display: grid; place-items: center; background: none; border: 0; cursor: grab; }
+.sx-sheet__grabber span { width: 36px; height: 5px; border-radius: 3px; background: var(--color-border-strong); }
+.sx-sheet__close { position: absolute; right: -8px; top: 0; width: 44px; height: 44px; border: 0; background: none; color: var(--color-secondary); font-size: 26px; line-height: 1; }
+.sx-sheet__body { overflow-y: auto; overscroll-behavior: contain; padding-bottom: 20px; }
+.sx-sheet__kicker { margin: 0; font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--color-muted); }
+.sx-sheet__title { margin: 4px 0 0; display: flex; align-items: center; gap: 10px; font-family: var(--font-serif); font-weight: 400; font-size: 32px; line-height: 36px; color: var(--color-primary); }
+.sx-sheet__title:focus { outline: none; }
+.sx-sheet__glyph { font-family: "Apple Symbols", "Noto Sans Symbols 2", serif; font-size: 28px; color: var(--color-secondary); }
+.sx-sheet__sub { margin: 2px 0 0; font-size: 15px; color: var(--color-secondary); }
+.sx-measure { margin: 16px 0 0; padding: 14px 16px; border: 0.5px solid var(--color-border-strong); border-radius: 14px; }
+.sx-measure__num { margin: 0; font-size: 40px; line-height: 44px; font-weight: 600; letter-spacing: -0.02em; color: var(--color-primary); font-variant-numeric: tabular-nums; }
+.sx-measure__say { margin: 4px 0 0; font-size: 17px; line-height: 24px; color: var(--color-secondary); }
+.sx-sheet__row { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin-top: 8px; border-bottom: 0.5px solid var(--color-border); }
+.sx-sheet__label { font-size: 15px; color: var(--color-secondary); }
+.sx-sheet__value { font-size: 17px; color: var(--color-primary); }
+.sx-sheet__meaning { margin: 14px 0 0; font-size: 17px; line-height: 24px; color: var(--color-primary); }
+.sx-sheet__more { display: none; margin: 12px 0 0; font-size: 15px; line-height: 22px; color: var(--color-secondary); }
+.sx-sheet[data-detent="large"] .sx-sheet__more { display: block; }
+.sx-sheet__links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.sx-sheet__link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px;
+  border: 0.5px solid var(--color-accent-border); color: var(--color-accent); text-decoration: none; font-size: 15px;
+}
+
+/* Wide screens: the stage and a side panel, no overlay */
+@media (min-width: 900px) {
+  .sx.has-sheet { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; column-gap: 32px; }
+  .sx > :not(.sx-sheet) { grid-column: 1; }
+  .sx__svg { width: min(480px, 100%); }
+  .sx-sheet {
+    position: sticky; top: 96px; grid-column: 2; grid-row: 1 / span 4; z-index: auto;
+    max-height: none; transform: none; transition: none;
+    border: 0.5px solid var(--color-border-strong); border-radius: 18px; padding: 0 20px 4px;
+  }
+  .sx-sheet__grabber { visibility: hidden; }
+  .sx-sheet .sx-sheet__more { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { .sx-sheet { transition: none; } }
 
 /* ── Phase 4: Atlas — an illustrated celestial encyclopedia ─────────────── */
 .atlas-search .o-input {
@@ -371,7 +461,7 @@ body { font-family: var(--font-text); }
   border: 1px solid var(--color-border);
   font-size: 16px;
 }
-.atlas-search .o-input:focus { border-color: var(--color-accent-border); background: rgba(121, 227, 255, 0.05); }
+.atlas-search .o-input:focus { border-color: var(--color-accent-border); background: rgba(185, 167, 255, 0.05); }
 .atlas-category-card,
 .atlas-card {
   background: none;
@@ -386,7 +476,7 @@ body { font-family: var(--font-text); }
 .atlas-card__glyph {
   inline-size: 52px;
   block-size: 52px;
-  background: radial-gradient(circle at 50% 35%, rgba(121, 227, 255, 0.12), transparent 70%);
+  background: radial-gradient(circle at 50% 35%, rgba(185, 167, 255, 0.12), transparent 70%);
   border-color: color-mix(in srgb, var(--obs-gold) 55%, transparent);
 }
 .atlas-category-card__glyph svg,

@@ -10,7 +10,8 @@
 import { SHARE_PRESETS, SHARE_PRESET_IDS, renderShareImage, deliverShareImage, shareFilename } from "/share-image.js";
 import { sampleReadingHtml } from "./sample-reading.js";
 import { renderMoonSVG } from "./moon-phase.js";
-import { zodiacWheelSvg, orbitSvg, placementsListHtml } from "./sky-wheel.js";
+import { zodiacWheelSvg, placementsListHtml } from "./sky-wheel.js";
+import { mountSkyExplorer } from "./sky-explorer.js";
 import {
   RELATIONSHIP_TYPES, RELATIONSHIP_LABELS, DEFAULT_FIRST_CHART_RELATIONSHIP,
   relationshipDisplay, chartInitials, validateName,
@@ -1963,6 +1964,7 @@ function renderRoute() {
   if (id === "transits") { wireTransits(); renderTransits(); }
   if (id === "positions") {
     wirePositions();
+    mountExplorer("positions", "#positions-explorer", "Everyone's sky");
     loadPositions();
     // Focus the heading only for a signed-in user. Moving focus into a
     // workspace that is sitting behind the sign-in gate would fight the gate's
@@ -2081,14 +2083,33 @@ function currentSkyPositions() {
   return SKY_POSITIONS.pending;
 }
 
+/* ── Sky Explorer: one live, zoomable, tappable sky for both views ──────
+   Your sky and Everyone's sky mount the same component (public/sky-explorer.js)
+   over the same public endpoint the orbit view always used, so the explorer
+   is available signed out on both. The detailed Positions list, summary and
+   calculation panel keep their own sign-in rule (loadPositions). Each mount
+   refreshes itself every 60 s while on screen and pauses in the background. */
+const SKY_EXPLORERS = {};
+function freshSkyPositions() {
+  const tz = axisResolveTimezone();
+  return get(`/api/sky/current?tz=${encodeURIComponent(tz)}`).then((r) => {
+    Object.assign(SKY_POSITIONS, { tz, at: Date.now(), list: r.positions || [], pending: null });
+    return SKY_POSITIONS.list;
+  });
+}
+function mountExplorer(key, selector, label) {
+  if (SKY_EXPLORERS[key]) return SKY_EXPLORERS[key];
+  const host = $(selector);
+  if (!host) return null;
+  SKY_EXPLORERS[key] = mountSkyExplorer(host, { load: freshSkyPositions, label });
+  return SKY_EXPLORERS[key];
+}
+
 async function renderSkyOrbit() {
   const fig = $("#sky-orbit");
   if (!fig) return;
-  try {
-    const list = await currentSkyPositions();
-    $("#sky-orbit-art").innerHTML = orbitSvg(list);
-    fig.hidden = list.length === 0;
-  } catch { fig.hidden = true; }
+  fig.hidden = false;
+  mountExplorer("transits", "#sky-orbit-art", "Your sky");
 }
 
 async function fillChartExample() {

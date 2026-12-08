@@ -273,10 +273,9 @@
 
           <!-- Forthcoming shared-sky changes: not chart-specific, so they sit
                after the personal reading. -->
-          <figure class="sky-orbit" id="sky-orbit" hidden>
+          <section class="sky-orbit" id="sky-orbit" aria-label="The sky now" hidden>
             <div class="sky-orbit__art" id="sky-orbit-art"></div>
-            <figcaption>Seen from Earth · each body at today's position along the zodiac</figcaption>
-          </figure>
+          </section>
 
           <div class="o-card">
             <div class="o-card-head"><h2 class="u-card-title">Upcoming sky events</h2><span class="u-meta" id="events-count"></span></div>
@@ -309,6 +308,12 @@
               <a href="#positions" aria-current="page">Everyone's sky</a>
             </nav>
           </div>
+
+          <!-- The Sky Explorer: public, like the orbit view on Your sky. The
+               detailed panels below keep their sign-in rule. -->
+          <section class="sky-orbit" aria-label="The sky now">
+            <div class="sky-orbit__art" id="positions-explorer"></div>
+          </section>
 
           <div class="positions-status" id="positions-status" role="status" aria-live="polite"></div>
 
