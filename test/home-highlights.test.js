@@ -204,6 +204,11 @@ const HTML = readFileSync(join(ROOT, "public", "index.html"), "utf8");
 const APP = readFileSync(join(ROOT, "public", "app.js"), "utf8");
 
 test("Today renders its hierarchy in order", () => {
+  // THE DAILY SIGNAL LEADS, as of 2026-12-08. The Moon held the top from
+  // 2026-08-28 for the reason below; the Signal now meets that bar too (a
+  // signed-out reader gets the shared sky's reading, composed server-side), so
+  // the reading leads and the Moon follows as a measurement.
+  //
   // THE MOON LEADS, as of 2026-08-28.
   //
   // It is the only section that needs no account, no saved chart and no
@@ -217,9 +222,8 @@ test("Today renders its hierarchy in order", () => {
   // `today-explore` is gone from this list. It was a five-item "Continue
   // exploring" card at the foot of the page, restating destinations that are
   // one tap away in the tab bar — navigation dressed as content. The week strip
-  // took its place, because "which day am I reading" is a question someone has
-  // before the reading, not after it.
-  const order = ["today-moon", "today-days", "today-fortune",
+  // now follows the reading: returning to a past day is a secondary action.
+  const order = ["today-fortune", "today-moon", "today-days",
                  "today-highlights", "today-sky", "today-secondary"];
   const at = order.map((id) => {
     const i = HTML.indexOf(`id="${id}"`);

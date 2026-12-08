@@ -408,10 +408,16 @@ test("Today's Fortune is a deck that hides nothing", () => {
 test("the fortune title appears above the cards", () => {
   // Order in the source is order in the document: the day gets a name before
   // it gets detail.
-  const head = appJs.indexOf("fortune-head__title");
-  const deck = appJs.indexOf('<div class="fortune-deck">');
+  // Since 2026-12-08 the title is the Daily Signal's headline, built by
+  // axisSignalHtml, so the order is checked inside the render template.
+  const render = appJs.slice(appJs.indexOf("function axisRenderFortune"),
+                             appJs.indexOf("function wireFortuneDeck"));
+  const head = render.indexOf("${heading}");
+  const deck = render.indexOf('<div class="fortune-deck">');
   assert.ok(head > 0 && deck > 0, "both the title and the deck should render");
   assert.ok(head < deck, "the title must be emitted before the cards");
+  const signal = appJs.slice(appJs.indexOf("function axisSignalHtml"), appJs.indexOf("function clockFromLocalIso"));
+  assert.match(signal, /fortune-head__title/, "and the heading carries the title");
 });
 
 test("the main fortune copy never names a planet", () => {

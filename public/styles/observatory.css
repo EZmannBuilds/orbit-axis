@@ -1,0 +1,791 @@
+/* Orbit Axis :: Celestial Editorial Observatory (Phase 1).
+ *
+ * Loaded last. The direction approved on 2026-11-19: open editorial layout on a
+ * deep midnight field, the Moon and other astronomical visuals as the focal
+ * points, reading text sitting on the page rather than in boxes, precise mono
+ * numerals for sky data, cyan / violet / muted-gold accents, and frosted glass
+ * reserved for navigation. Dark theme only; light theme keeps its own look.
+ *
+ * Fonts are self-hosted (SIL OFL 1.1); see THIRD_PARTY_NOTICES.md.
+ */
+
+@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader-latin-var.woff2") format("woff2"); font-weight: 300 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader-latin-italic-var.woff2") format("woff2"); font-weight: 300 500; font-style: italic; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url("/fonts/hanken-grotesk-latin-var.woff2") format("woff2"); font-weight: 400 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/ibm-plex-mono-latin-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/ibm-plex-mono-latin-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+
+:root {
+  --font-serif: "Newsreader", "New York", "Iowan Old Style", Georgia, serif;
+  --font-text: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+:root:not([data-theme="light"]) {
+  --obs-void: #04060f;
+  --obs-ink: #eef0f7;
+  --obs-ink-2: #b1b7cc;
+  --obs-ink-3: #828aa4;
+  --obs-accent: #b9a7ff; /* one accent: Orbit violet (was cyan, retired 2026-12-08) */
+  --obs-violet: #a796ff;
+  --obs-gold: #d9bd84;
+  --obs-line: rgba(160, 180, 255, 0.13);
+
+  --color-bg: var(--obs-void);
+  --color-canvas: var(--obs-void);
+  --color-primary: var(--obs-ink);
+  --color-secondary: var(--obs-ink-2);
+  --color-muted: var(--obs-ink-3);
+  --color-border: var(--obs-line);
+  --color-border-strong: rgba(160, 180, 255, 0.26);
+  --color-accent: var(--obs-accent);
+  --color-accent-hover: #b6f1ff;
+  --color-accent-soft: rgba(185, 167, 255, 0.1);
+  --color-accent-border: rgba(185, 167, 255, 0.4);
+  --color-on-accent: #04101a;
+  --glass-bg: rgba(4, 6, 15, 0.7);
+  --glass-border: rgba(160, 180, 255, 0.08);
+}
+
+/* Daylight observatory: warm paper, deep navy ink, deep teal for sky data. */
+:root[data-theme="light"] {
+  --obs-void: #f6f3ec;
+  --obs-ink: #121628;
+  --obs-ink-2: #3f4660;
+  --obs-ink-3: #636a83;
+  --obs-accent: #5b3fd0;
+  --obs-violet: #5b3fd0;
+  --obs-gold: #8f6d2c;
+  --obs-line: rgba(18, 22, 40, 0.12);
+
+  --color-bg: var(--obs-void);
+  --color-canvas: var(--obs-void);
+  --color-primary: var(--obs-ink);
+  --color-secondary: var(--obs-ink-2);
+  --color-muted: var(--obs-ink-3);
+  --color-border: var(--obs-line);
+  --color-border-strong: rgba(18, 22, 40, 0.24);
+  --color-accent: var(--obs-accent);
+  --color-accent-hover: #075a6e;
+  --color-accent-soft: rgba(10, 111, 135, 0.08);
+  --color-accent-border: rgba(10, 111, 135, 0.4);
+  --color-on-accent: #ffffff;
+  --glass-bg: rgba(246, 243, 236, 0.78);
+  --glass-border: rgba(18, 22, 40, 0.08);
+}
+:root[data-theme="light"] body {
+  background-color: var(--obs-void);
+  background-image: radial-gradient(130% 55% at 72% -6%, rgba(120, 140, 230, 0.14), transparent 60%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+:root[data-theme="light"] ::selection { background: rgba(10, 111, 135, 0.18); }
+
+body { font-family: var(--font-text); }
+
+:root:not([data-theme="light"]) body {
+  background-color: var(--obs-void);
+  background-image:
+    radial-gradient(130% 55% at 72% -6%, rgba(70, 95, 220, 0.26), transparent 60%),
+    radial-gradient(80% 40% at 0% 26%, rgba(120, 90, 230, 0.1), transparent 70%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+:root:not([data-theme="light"]) ::selection { background: rgba(185, 167, 255, 0.26); color: #fff; }
+:root:not([data-theme="light"]) { caret-color: var(--obs-accent); accent-color: var(--obs-accent); }
+
+/* ── Type system ─────────────────────────────────────────────────────────── */
+.axis-wordmark,
+.workspace h1,
+.axis-section-title,
+.u-card-title,
+.fortune-card > h2,
+.moon-state--hero .moon-state__phase {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  letter-spacing: -0.015em;
+}
+.axis-wordmark { font-size: clamp(2.5rem, 9vw, 3.25rem); line-height: 1; }
+.axis-section-title,
+.u-card-title,
+.fortune-card > h2 { font-size: 1.75rem; line-height: 1.15; }
+
+/* Instrument numerals: dates, illumination, positions. */
+.axis-today-date,
+.moon-state__facts,
+.o-timeline__date,
+.tech-sky__summary {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+.axis-today-date,
+.moon-state__facts,
+.o-timeline__date { color: var(--obs-accent); }
+.axis-today-date { font-size: 11.5px; text-transform: uppercase; }
+.moon-state__facts { font-size: 12px; text-transform: uppercase; }
+
+/* ── Stop putting everything in a box ────────────────────────────────────────
+   Reading sections sit on the page. A soft gold rule and space separate them. */
+.workspace .axis-card,
+.workspace .o-card,
+.workspace .fortune-card {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding-inline: 0;
+}
+.workspace .axis-card + *,
+#today-fortune,
+#today-highlights,
+#today-sky {
+  position: relative;
+  padding-top: var(--space-xl);
+}
+#today-fortune::before,
+#today-highlights::before,
+#today-sky::before {
+  content: "";
+  position: absolute; top: 0; left: 0; right: 30%;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(217, 189, 132, 0.55), transparent);
+}
+
+/* ── Today: the Moon is the hero ─────────────────────────────────────────── */
+.axis-subtitle { display: none; } /* restates the title; the Moon says it */
+.moon-state__kicker { display: none; } /* an eyebrow; the section's h2 still names it */
+
+@media (max-width: 760px) {
+  #today-moon { overflow: visible; padding-top: var(--space-md); }
+  .moon-state.moon-state--hero { position: relative; min-height: 236px; }
+  .moon-state--hero .moon-scene {
+    position: absolute;
+    top: -18px; right: -84px; left: auto;
+    width: 232px; height: 232px;
+    border-radius: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .moon-state--hero .moon-state__text { position: relative; z-index: 1; }
+  .moon-state--hero .moon-state__phase,
+  .moon-state--hero .moon-state__facts { max-width: 58%; }
+  .moon-state--hero .moon-state__meaning { max-width: 64%; }
+  /* The Moon bleeds off the edge; never let that widen the page. */
+  .workspace, #today-moon { overflow-x: clip; }
+}
+.moon-state--hero .moon-scene__sky,
+.moon-state--hero .moon-scene__stars { display: none; }
+.moon-state--hero .moon-scene__moon { top: 0; left: 0; width: 100%; transform: none; }
+.moon-state--hero .moon-scene__moon svg { filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.55)); }
+.moon-state--hero .moon-state__phase {
+  font-size: clamp(2.375rem, 10vw, 3rem);
+  line-height: 1;
+  margin-bottom: var(--space-sm);
+}
+.moon-state--hero .moon-state__meaning {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: 1.375rem;
+  line-height: 1.35;
+  color: var(--color-primary);
+  margin-top: var(--space-md);
+}
+.moon-state--hero .moon-state__next { color: var(--color-secondary); }
+
+/* Sky highlights: open rows. */
+.sky-highlight { padding-block: var(--space-sm); border-bottom: 1px solid var(--color-border); }
+.sky-highlight__label { font-weight: 600; }
+
+/* ── Controls ────────────────────────────────────────────────────────────── */
+.o-btn--primary {
+  background: var(--obs-ink);
+  color: var(--obs-void);
+  border-color: transparent;
+  box-shadow: 0 10px 24px -14px rgba(185, 167, 255, 0.55);
+}
+.o-btn--primary:hover:not(:disabled) { background: #ffffff; }
+.o-btn--secondary {
+  background: transparent;
+  border-color: var(--color-border-strong);
+  color: var(--obs-ink);
+}
+
+/* Segmented controls become underline tabs. */
+.o-segment {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  padding: 0;
+  gap: var(--space-lg);
+  justify-content: flex-start;
+}
+.o-segment--block a,
+.o-segment--block button { flex: 0 0 auto; }
+.o-segment a,
+.o-segment button {
+  background: none;
+  border-radius: 0;
+  padding: 10px 0;
+  color: var(--obs-ink-3);
+  box-shadow: none;
+}
+.o-segment a[aria-current="page"],
+.o-segment a[aria-selected="true"],
+.o-segment button[aria-selected="true"],
+.subnav .o-segment--block a[aria-current="page"] {
+  background: none;
+  color: var(--obs-ink);
+  box-shadow: inset 0 -2px 0 var(--obs-accent);
+}
+
+/* Chart's own sub-navigation follows the same underline pattern. */
+.chart-subnav {
+  background: none; border: 0; border-bottom: 1px solid var(--color-border);
+  border-radius: 0; padding: 0; gap: var(--space-lg); justify-content: flex-start;
+}
+.chart-subnav a {
+  flex: 0 0 auto; background: none; border-radius: 0; padding: 10px 0;
+  color: var(--obs-ink-3); box-shadow: none; font-weight: 400;
+}
+.chart-subnav a[aria-current="page"] {
+  background: none; color: var(--obs-ink); box-shadow: inset 0 -2px 0 var(--obs-accent);
+}
+.o-card-head h2, .o-card-head h3, .chart-empty h2, .chart-empty h3, #me h2 {
+  font-family: var(--font-serif); font-weight: 300; letter-spacing: -0.015em;
+}
+
+/* ── Sky: an open, continuous timeline ───────────────────────────────────── */
+.o-timeline__date { white-space: normal; line-height: 1.35; }
+.o-timeline__item::before { background: linear-gradient(180deg, rgba(185, 167, 255, 0.4), var(--color-border) 75%); }
+.o-card-head { padding-bottom: var(--space-sm); }
+
+/* ── Navigation ──────────────────────────────────────────────────────────── */
+.topnav {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--obs-void) 90%, transparent), color-mix(in srgb, var(--obs-void) 55%, transparent));
+  border-bottom-color: transparent;
+}
+
+@media (max-width: 1023px) {
+  .workspace { padding-bottom: calc(118px + env(safe-area-inset-bottom)); scroll-padding-bottom: 118px; }
+
+  .rail {
+    inset: auto 14px calc(12px + env(safe-area-inset-bottom)) 14px;
+    padding: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 28px;
+    background: rgba(14, 20, 40, 0.55);
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  }
+  :root[data-theme="light"] .rail { background: rgba(255, 255, 255, 0.7); border-color: rgba(18, 22, 40, 0.08); box-shadow: 0 18px 40px -20px rgba(18, 22, 40, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+  .rail__link { position: relative; border-radius: 22px; color: var(--obs-ink-3, var(--color-muted)); }
+  .rail__link[aria-current="page"] { color: var(--color-accent); }
+  /* The active tab is lit from above: a short light bar and a soft wash. */
+  .rail__link[aria-current="page"]::before {
+    content: "";
+    position: absolute; top: -7px; left: 26%; right: 26%;
+    height: 2px; border-radius: 2px;
+    background: var(--color-accent);
+    box-shadow: 0 6px 14px 1px color-mix(in srgb, var(--color-accent) 40%, transparent);
+  }
+  .rail__link[aria-current="page"]::after {
+    content: "";
+    position: absolute; inset: 0;
+    border-radius: 22px;
+    background: linear-gradient(180deg, var(--color-accent-soft), transparent 75%);
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rail__link::before, .rail__link::after { transition: opacity 240ms cubic-bezier(0.16, 1, 0.3, 1); }
+  }
+}
+
+/* ── Phase 1b: match the approved concept ───────────────────────────────── */
+
+/* Today: the Moon leads. The page title stays for screen readers only. */
+#home-title {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+.axis-timezone { font-size: 11px; color: var(--color-muted); }
+@media (max-width: 760px) {
+  .moon-state.moon-state--hero { min-height: 300px; padding-top: 36px; }
+  .moon-state--hero .moon-scene { top: -34px; right: -104px; width: 300px; height: 300px; }
+  .moon-state--hero .moon-state__phase { font-size: 3.25rem; line-height: 0.98; max-width: 62%; }
+}
+
+/* Zodiac wheel (Chart example) */
+.zw { width: 100%; max-width: 340px; height: auto; display: block; margin: 0 auto; }
+.zw__ring { fill: none; stroke: var(--color-border-strong); stroke-width: 1; }
+.zw__ring--faint { opacity: 0.55; }
+.zw__tick { stroke: var(--color-border-strong); stroke-width: 0.8; }
+.zw__sign { fill: var(--color-secondary); text-anchor: middle; dominant-baseline: central; }
+.zw__pointer { stroke: var(--color-accent); stroke-width: 0.7; opacity: 0.5; }
+.zw__body { fill: var(--color-primary); text-anchor: middle; dominant-baseline: central; }
+.zw__body--lum { fill: var(--color-accent); }
+
+.me-example { margin: var(--space-sm) -8px var(--space-lg); }
+.me-example__label {
+  display: inline-block; margin: 0 8px var(--space-sm);
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--color-muted); border-bottom: 1px dotted var(--color-muted);
+}
+.me-empty h2 { font-family: var(--font-serif); font-weight: 300; letter-spacing: -0.015em; font-size: 1.875rem; margin-bottom: var(--space-xs); }
+
+/* Placement rows: glyph-led, open, hairline-separated */
+.placements { list-style: none; margin: var(--space-xl) 0 0; padding: 0; }
+.placement {
+  display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  padding: 11px 0; border-bottom: 1px solid var(--color-border);
+}
+.placement__glyph { font-family: "Apple Symbols", "Noto Sans Symbols 2", serif; font-size: 19px; color: var(--color-accent); text-align: center; }
+.placement__name { font-size: 15px; color: var(--color-primary); }
+.placement__name small { display: block; font-size: 12px; color: var(--color-muted); margin-top: 1px; }
+.placement__rx { text-decoration: none; color: var(--obs-gold, #a1730a); font-size: 12px; }
+.placement__pos { font-family: var(--font-mono); font-size: 12.5px; color: var(--color-secondary); font-variant-numeric: tabular-nums; }
+
+/* ── Sky Explorer (public/sky-explorer.js) ────────────────────────────────
+   One component for Your sky and Everyone's sky. Phone first: a 335pt stage,
+   10–18pt orbs, 44pt hit regions, a bottom sheet with medium/large detents.
+   Wide screens put the sheet beside the stage as a panel. Violet means "you
+   can act on this" and nothing else: the selection ring, links, controls. */
+.sky-orbit { margin: var(--space-md) 0 var(--space-lg); }
+.sx { display: grid; gap: 12px; position: relative; }
+.sx__stage { position: relative; display: flex; justify-content: center; }
+.sx__svg { width: min(335px, 100%); aspect-ratio: 1; height: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: pointer; overflow: hidden; }
+.sx.is-zoomed .sx__svg { cursor: grab; }
+.sx__signs text { fill: var(--color-secondary); font-size: 15px; text-anchor: middle; dominant-baseline: central; }
+.sx__signs line { stroke: var(--color-border-strong); stroke-width: 0.8; }
+.sx__tracks circle { fill: none; stroke: var(--color-border-strong); stroke-width: 0.6; }
+.sx__earth { fill: var(--color-bg, #04060f); stroke: var(--color-secondary); stroke-width: 1.2; }
+.sx__hit { fill: transparent; }
+.sx__orb { fill: var(--color-primary); }
+.sx__body--sun .sx__orb { fill: var(--obs-gold, #d9bd84); }
+.sx__body.is-rx .sx__orb { fill: var(--color-secondary); }
+.sx__glyph { fill: var(--obs-void, #04060f); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.sx__body:focus { outline: none; }
+.sx__body:focus-visible .sx__orb { stroke: var(--color-accent); stroke-width: 2; }
+.sx__select circle { fill: none; stroke: var(--color-accent); }
+.sx__chooser {
+  position: absolute; inset: auto 50% 12px auto; transform: translateX(50%);
+  display: flex; gap: 8px; align-items: center; padding: 8px 10px;
+  background: var(--color-surface-elevated); border: 0.5px solid var(--color-border-strong); border-radius: 14px;
+}
+.sx__chooser p { margin: 0 4px 0 0; font-size: 13px; color: var(--color-secondary); }
+.sx__chooser button { min-height: 44px; padding: 0 12px; border-radius: 999px; border: 0.5px solid var(--color-accent-border); background: none; color: var(--color-primary); font: inherit; font-size: 15px; }
+.sx__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.sx__time { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--color-secondary); font-variant-numeric: tabular-nums; }
+.sx__live { width: 7px; height: 7px; border-radius: 50%; background: var(--signal-green, #30d158); flex: none; }
+.sx__live.is-stale { background: var(--color-muted); }
+.sx__zoom { display: flex; gap: 6px; }
+.sx__btn {
+  min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 999px;
+  border: 0.5px solid var(--color-border-strong); background: none; color: var(--color-accent);
+  font: inherit; font-size: 17px; line-height: 1;
+}
+.sx__btn--text { font-size: 15px; }
+.sx__note { margin: 0; text-align: center; font-size: 13px; color: var(--color-muted); }
+.sx__list { list-style: none; margin: 4px 0 0; padding: 0; border-top: 0.5px solid var(--color-border); }
+.sx__row {
+  width: 100%; min-height: 48px; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  padding: 6px 2px; background: none; border: 0; border-bottom: 0.5px solid var(--color-border); color: var(--color-primary);
+  font: inherit; font-size: 17px; text-align: left; cursor: pointer;
+}
+.sx__row.is-selected { box-shadow: inset 3px 0 0 var(--color-accent); }
+.sx__row-glyph { font-family: "Apple Symbols", "Noto Sans Symbols 2", serif; font-size: 19px; color: var(--color-secondary); text-align: center; }
+.sx__row-pos { font-size: 15px; color: var(--color-secondary); font-variant-numeric: tabular-nums; }
+.sx__row-pos b { color: var(--color-primary); font-weight: 600; }
+.sx__rx { margin-left: 6px; font-size: 13px; color: var(--obs-gold, #d9bd84); }
+
+/* The sheet: bottom sheet on phones */
+.sx-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+  max-height: calc(360px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column;
+  background: var(--color-surface-elevated, #151925);
+  border-top: 0.5px solid var(--color-border-strong);
+  border-radius: 20px 20px 0 0;
+  padding: 0 20px env(safe-area-inset-bottom);
+  transform: translateY(100%); transition: transform 240ms cubic-bezier(.2,.8,.2,1), max-height 240ms ease;
+}
+.sx-sheet.is-open { transform: none; }
+.sx-sheet[data-detent="large"] { max-height: calc(100dvh - env(safe-area-inset-top) - 56px); }
+.sx-sheet__handle { position: relative; display: flex; justify-content: center; align-items: center; min-height: 44px; touch-action: none; }
+.sx-sheet__grabber { width: 88px; height: 44px; display: grid; place-items: center; background: none; border: 0; cursor: grab; }
+.sx-sheet__grabber span { width: 36px; height: 5px; border-radius: 3px; background: var(--color-border-strong); }
+.sx-sheet__close { position: absolute; right: -8px; top: 0; width: 44px; height: 44px; border: 0; background: none; color: var(--color-secondary); font-size: 26px; line-height: 1; }
+.sx-sheet__body { overflow-y: auto; overscroll-behavior: contain; padding-bottom: 20px; }
+.sx-sheet__kicker { margin: 0; font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--color-muted); }
+.sx-sheet__title { margin: 4px 0 0; display: flex; align-items: center; gap: 10px; font-family: var(--font-serif); font-weight: 400; font-size: 32px; line-height: 36px; color: var(--color-primary); }
+.sx-sheet__title:focus { outline: none; }
+.sx-sheet__glyph { font-family: "Apple Symbols", "Noto Sans Symbols 2", serif; font-size: 28px; color: var(--color-secondary); }
+.sx-sheet__sub { margin: 2px 0 0; font-size: 15px; color: var(--color-secondary); }
+.sx-measure { margin: 16px 0 0; padding: 14px 16px; border: 0.5px solid var(--color-border-strong); border-radius: 14px; }
+.sx-measure__num { margin: 0; font-size: 40px; line-height: 44px; font-weight: 600; letter-spacing: -0.02em; color: var(--color-primary); font-variant-numeric: tabular-nums; }
+.sx-measure__say { margin: 4px 0 0; font-size: 17px; line-height: 24px; color: var(--color-secondary); }
+.sx-sheet__row { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin-top: 8px; border-bottom: 0.5px solid var(--color-border); }
+.sx-sheet__label { font-size: 15px; color: var(--color-secondary); }
+.sx-sheet__value { font-size: 17px; color: var(--color-primary); }
+.sx-sheet__meaning { margin: 14px 0 0; font-size: 17px; line-height: 24px; color: var(--color-primary); }
+.sx-sheet__more { display: none; margin: 12px 0 0; font-size: 15px; line-height: 22px; color: var(--color-secondary); }
+.sx-sheet[data-detent="large"] .sx-sheet__more { display: block; }
+.sx-sheet__links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.sx-sheet__link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px;
+  border: 0.5px solid var(--color-accent-border); color: var(--color-accent); text-decoration: none; font-size: 15px;
+}
+
+/* Wide screens: the stage and a side panel, no overlay */
+@media (min-width: 900px) {
+  .sx.has-sheet { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; column-gap: 32px; }
+  .sx > :not(.sx-sheet) { grid-column: 1; }
+  .sx__svg { width: min(480px, 100%); }
+  .sx-sheet {
+    position: sticky; top: 96px; grid-column: 2; grid-row: 1 / span 4; z-index: auto;
+    max-height: none; transform: none; transition: none;
+    border: 0.5px solid var(--color-border-strong); border-radius: 18px; padding: 0 20px 4px;
+  }
+  .sx-sheet__grabber { visibility: hidden; }
+  .sx-sheet .sx-sheet__more { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { .sx-sheet { transition: none; } }
+
+/* ── Phase 4: Atlas — an illustrated celestial encyclopedia ─────────────── */
+.atlas-search .o-input {
+  height: 48px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--color-border);
+  font-size: 16px;
+}
+.atlas-search .o-input:focus { border-color: var(--color-accent-border); background: rgba(185, 167, 255, 0.05); }
+.atlas-category-card,
+.atlas-card {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  padding-inline: 0;
+}
+.atlas-category-card:hover,
+.atlas-card:hover { background: none; }
+.atlas-category-card__glyph,
+.atlas-card__glyph {
+  inline-size: 52px;
+  block-size: 52px;
+  background: radial-gradient(circle at 50% 35%, rgba(185, 167, 255, 0.12), transparent 70%);
+  border-color: color-mix(in srgb, var(--obs-gold) 55%, transparent);
+}
+.atlas-category-card__glyph svg,
+.atlas-card__glyph svg { width: 24px; height: 24px; }
+.atlas-category-card__name {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.375rem;
+  letter-spacing: -0.01em;
+}
+.atlas-category-card__count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.atlas-chip { border-radius: 999px; background: none; }
+
+/* ── Phase 4: Tarot — the card is the focal point ───────────────────────── */
+.tarot-card-slot { width: 100%; display: flex; justify-content: center; }
+.tarot-card {
+  width: min(64vw, 250px);
+  max-width: none;
+  border-color: color-mix(in srgb, var(--obs-gold) 50%, transparent);
+  box-shadow: 0 28px 50px -24px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+.tarot-reading h2, .tarot-reading h3,
+.tarot-meaning__name,
+#tarot-daily h2, #tarot-spread h2 {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  letter-spacing: -0.015em;
+}
+.tarot-meaning__name { font-size: 1.75rem; }
+.tarot-meaning__position {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--obs-gold, var(--color-muted));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tarot-card--down { transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .tarot-card--down:hover { transform: translateY(-4px); box-shadow: 0 36px 60px -26px rgba(0, 0, 0, 0.95); }
+}
+
+/* ── Phase 5: You, History, Settings — native, open lists ───────────────── */
+.account-offer {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 0 0 var(--space-lg);
+  border-bottom: 1px solid var(--color-border);
+}
+.account-offer__lead {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.more-section > .o-group__label,
+.o-group__label {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--obs-gold, var(--color-muted));
+}
+/* "Back to You": a quiet text control, not a second boxed button. */
+.workspace a.o-btn--utility[href="#more"] {
+  background: none;
+  border-color: transparent;
+  padding-inline: 0;
+  color: var(--color-accent);
+}
+.workspace a.o-btn--utility[href="#more"]::before { content: "‹"; margin-right: 6px; font-size: 1.2em; line-height: 1; }
+/* Empty states read as composed pages, not a blank screen. */
+.history-empty, .me-empty, .tr-empty { text-align: left; }
+.history-empty h2, .tr-empty h2 {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: 1.875rem;
+  letter-spacing: -0.015em;
+}
+
+/* ── Desktop and tablet ─────────────────────────────────────────────────── */
+.me-empty { background: none; border: 0; border-radius: 0; box-shadow: none; padding-inline: 0; }
+.subnav .o-segment, .subnav .o-segment--block {
+  background: none; border: 0; border-bottom: 1px solid var(--color-border); border-radius: 0; padding: 0;
+  gap: var(--space-lg); justify-content: flex-start;
+}
+.subnav .o-segment--block a { flex: 0 0 auto; background: none; border-radius: 0; padding: 10px 0; color: var(--obs-ink-3); box-shadow: none; }
+.subnav .o-segment--block a[aria-current="page"] { background: none; color: var(--obs-ink); box-shadow: inset 0 -2px 0 var(--color-accent); }
+
+@media (min-width: 1024px) {
+  /* Sidebar: no tile behind the active item, just light and colour. */
+  .rail { background: color-mix(in srgb, var(--obs-void) 70%, transparent); border-right-color: var(--color-border); }
+  .rail__link[aria-current="page"] {
+    background: linear-gradient(90deg, var(--color-accent-soft), transparent 85%);
+    color: var(--color-accent);
+  }
+
+  /* Today: a broadsheet-scale Moon and phase. */
+  .moon-state.moon-state--hero { grid-template-columns: minmax(0, 1fr) 380px; gap: var(--space-xxl); }
+  .moon-state--hero .moon-scene { width: 380px; height: 380px; overflow: visible; border-radius: 0; }
+  .moon-state--hero .moon-state__phase { font-size: clamp(3.25rem, 5vw, 4.5rem); line-height: 0.98; }
+  .moon-state--hero .moon-state__meaning { font-size: 1.625rem; max-width: 30ch; }
+
+  /* Chart: the wheel leads on the left, reading and placements on the right. */
+  .me-empty {
+    display: grid;
+    grid-template-columns: minmax(340px, 460px) minmax(0, 1fr);
+    column-gap: var(--space-xxl);
+    align-items: start;
+  }
+  .me-empty > .me-example { grid-column: 1; grid-row: 1 / span 6; margin: 0; position: sticky; top: calc(var(--topbar-height, 64px) + 24px); }
+  .me-empty > :not(.me-example) { grid-column: 2; }
+  .me-empty > h2 { margin-top: var(--space-xl); }
+  .zw { max-width: 460px; }
+  .placements { margin-top: var(--space-lg); }
+
+  /* Sky: a larger orbit view. */
+  .orb { width: 340px; }
+}
+.workspace .me-panel { background: none; border: 0; border-radius: 0; box-shadow: none; padding-inline: 0; }
+:root[data-theme="light"] .o-segment a[aria-current="page"],
+:root[data-theme="light"] .o-segment a[aria-selected="true"],
+:root[data-theme="light"] .o-segment button[aria-selected="true"] {
+  background: none; color: var(--obs-ink); box-shadow: inset 0 -2px 0 var(--color-accent);
+}
+.moon-state--hero .moon-scene { border: 0; background: none; box-shadow: none; outline: 0; }
+:root[data-theme="light"] .moon-state--hero .moon-scene, :root:not([data-theme="light"]) .moon-state--hero .moon-scene { box-shadow: none; }
+
+/* ── Today, rebuilt around the Daily Signal (2026-12-08) ────────────────────
+   The reading leads; the Moon follows as a measurement. Phone values from the
+   UI review: a 32–36pt serif headline, 17/24 body, 24pt between sections, and
+   tabular numerals for anything the engine measured. */
+#today-fortune { padding-top: var(--space-md); }
+#today-fortune::before { display: none; }       /* first section: no rule above it */
+
+.signal { margin-bottom: var(--space-lg); }
+.signal__label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--obs-accent);
+}
+.signal__scope {
+  margin: 4px 0 var(--space-md);
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.fortune-head__title.signal__headline {
+  margin: 0 0 var(--space-md);
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: clamp(2rem, 8.5vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  color: var(--color-primary);
+  max-width: 22ch;
+}
+.signal__body {
+  margin: 0;
+  font-size: 17px;
+  line-height: 24px;
+  color: var(--color-primary);
+  max-width: 60ch;
+}
+.signal__basis { margin-top: var(--space-md); }
+.signal__basis summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 15px;
+  color: var(--color-accent);
+}
+.signal__facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 0.5px solid var(--color-border);
+}
+.signal__facts li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding-block: 12px;
+  border-bottom: 0.5px solid var(--color-border);
+  font-size: 15px;
+  color: var(--color-primary);
+}
+.signal__facts a { color: var(--color-primary); text-decoration-color: var(--color-border-strong); }
+.signal__fact-detail {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--color-secondary);
+}
+.signal__how { margin: 10px 0 0; font-size: 13px; color: var(--color-muted); max-width: 60ch; }
+.signal__reflect {
+  margin-top: var(--space-lg);
+  padding: 16px 18px;
+  border: 0.5px solid var(--color-border-strong);
+  border-radius: 16px;
+}
+.signal__reflect-label { margin: 0 0 6px; font-size: 13px; color: var(--color-secondary); }
+.signal__reflect-q {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 300;
+  font-size: 1.25rem;
+  line-height: 1.35;
+  color: var(--color-primary);
+}
+
+/* One call to action, under the universal reading. */
+.signal-cta {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding-top: var(--space-lg);
+  border-top: 0.5px solid var(--color-border);
+}
+.signal-cta__text { margin: 0; font-size: 15px; line-height: 1.5; color: var(--color-secondary); max-width: 52ch; }
+.signal-cta .o-btn { min-height: 44px; }
+.signal-cta__sub { margin: 0; font-size: 13px; color: var(--color-muted); }
+
+.fortune-deck__title { margin: 0 0 var(--space-sm); font-size: 13px; color: var(--color-secondary); }
+@media (min-width: 900px) {
+  .fortune-deck__track { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+/* The Moon, measured: a 96pt disc, one number, the phase, the event time. */
+#today-moon { padding-top: var(--space-xl); }
+#today-moon::before {
+  content: "";
+  position: absolute; top: 0; left: 0; right: 30%;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(217, 189, 132, 0.55), transparent);
+}
+.moon-state.moon-state--measure {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.moon-measure__visual { width: 96px; }
+.moon-state--measure .moon-measure__visual .moon-scene {
+  width: 100%;
+  min-width: 0;                /* the base scene insists on 132px */
+  height: auto;
+  aspect-ratio: 1 / 1;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.moon-measure__visual .moon-scene__sky,
+.moon-measure__visual .moon-scene__stars,
+.moon-measure__visual .moon-scene__shoot,
+.moon-measure__visual .moon-scene__earth { display: none; }
+.moon-measure__visual .moon-scene__moon { top: 0; left: 0; width: 100%; transform: none; animation: none; }
+.moon-state--measure .moon-state__kicker {
+  display: block;
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--color-secondary);
+}
+.moon-measure { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.moon-measure__num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  font-size: 2.5rem;
+  line-height: 1;
+  color: var(--color-primary);
+}
+.moon-measure__unit { font-size: 15px; color: var(--color-secondary); }
+.moon-state--measure .moon-state__phase {
+  margin: 8px 0 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.375rem;
+  line-height: 1.25;
+  color: var(--color-primary);
+}
+.moon-state--measure .moon-state__next {
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--obs-accent);
+}
+.moon-state--measure .moon-state__meaning {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-secondary);
+}
+.moon-state--measure .moon-state__actions { margin-top: 4px; }
+@media (max-width: 380px) {
+  .moon-state.moon-state--measure { grid-template-columns: 72px minmax(0, 1fr); gap: 14px; }
+  .moon-measure__visual { width: 72px; }
+}
