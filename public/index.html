@@ -727,6 +727,18 @@
                 </button>
               </div>
               <div class="auth-message" id="cache-clear-message" role="status" aria-live="polite" aria-atomic="true"></div>
+              <!-- Website only: analytics.js hides this row in the iPhone app,
+                   which records no usage counts at all. -->
+              <div class="o-group" id="analytics-optin-row" hidden>
+                <label class="o-row o-row--link o-row--check" for="analytics-optin">
+                  <span class="o-row__icon" data-icon="shield-check"></span>
+                  <span class="o-row__main">
+                    <span class="o-row__title">Usage counts</span>
+                    <span class="o-row__sub" id="analytics-optin-sub">Lets Orbit count visits and which screens are opened. Never what you write.</span>
+                  </span>
+                  <input type="checkbox" class="o-row__check" id="analytics-optin" />
+                </label>
+              </div>
               <details class="o-expand more-details">
                 <summary class="o-expand__head">
                   What Orbit Axis stores, and why

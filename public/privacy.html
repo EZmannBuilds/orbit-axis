@@ -34,7 +34,7 @@
     <a class="legal__back" href="/">← Back to Orbit Axis</a>
 
     <h1 class="legal__title">Privacy Policy</h1>
-    <p class="legal__dates">Effective 21 July 2026 · Last updated 21 August 2026</p>
+    <p class="legal__dates">Effective 21 July 2026 · Last updated 8 December 2026</p>
 
     <p class="legal__lede">
       Orbit Axis calculates astrology charts from your birth details. Those details are
@@ -61,14 +61,15 @@
       <li><strong>Coordinates and time zone</strong> — derived from the birthplace you select, so historical daylight-saving rules can be applied correctly.</li>
       <li><strong>Chart names and saved charts</strong> — including charts you create for other people.</li>
       <li><strong>Preferences</strong> — such as your detail level.</li>
-      <li><strong>Questions you ask Ask Orbit</strong>, and the conversations they belong to.</li>
+      <li><strong>Questions you ask Ask Orbit</strong>, and the conversations they belong to. Please do not put medical details, financial account numbers, passwords, or government ID numbers into questions or reflections; Orbit has no use for them.</li>
       <li><strong>Anything you send to support.</strong></li>
     </ul>
 
     <div class="legal__note">
       <p>
         If you create a chart for somebody else, you are providing their birth details.
-        Please only do that for people who would be comfortable with it.
+        Only do that with their permission. Someone whose details were entered by another
+        person can contact support to have them removed.
       </p>
     </div>
 
@@ -89,8 +90,8 @@
     <p>Orbit keeps deliberately little:</p>
     <ul>
       <li><strong>Session information</strong> — an authentication cookie that keeps you signed in. It cannot be read by scripts in your browser.</li>
-      <li><strong>Request identifiers</strong> — a random per-request id used to trace an error you report. It is not linked to you.</li>
-      <li><strong>Error information</strong> — the error code and route. <strong>Request bodies are never logged</strong>, so your birth details do not appear in Orbit's logs.</li>
+      <li><strong>Request identifiers</strong> — a random per-request id used to trace an error you report. It is not tied to your account.</li>
+      <li><strong>Error information</strong> — the error code and route. Orbit does not write request bodies to its logs, so your birth details are not recorded there.</li>
       <li><strong>Standard server request data</strong> handled by the hosting provider.</li>
       <li><strong>Kept in your browser, not on Orbit's servers</strong> — your theme and
         display preferences, whether you have turned over today's Tarot card, and — when
@@ -105,8 +106,9 @@
     </ul>
     <p>
       <strong>There is no advertising, no tracking pixel, and no third-party
-      profiling.</strong> Orbit does not sell or share your data, because there is nobody
-      to share it with.
+      profiling.</strong> Orbit does not sell your personal information or share it for
+      advertising. The only companies that receive any of it are the service providers
+      listed below, and only what each needs to run Orbit for you.
     </p>
 
     <h2 id="usage">Understanding how Orbit is used</h2>
@@ -143,7 +145,7 @@
     <ul>
       <li><strong>Nothing you write or receive.</strong> No birth details, no chart, no
         reading, no card, no question, no journal entry. An event is a name and a time.</li>
-      <li><strong>No IP address is stored.</strong> Orbit limits how often anyone can call
+      <li><strong>No IP address is stored by Orbit.</strong> (The hosting provider handles network addresses to deliver pages, as any website host does.) Orbit limits how often anyone can call
         its calculation endpoints, and to do that it hashes the network address in memory
         for a minute at a time. That is abuse protection, it is deliberately kept separate
         from these counts, and it is never written down.</li>
@@ -156,13 +158,26 @@
       counts there is no way to tell whether it is working for anyone.</p>
     <p><strong>Your choice</strong> — if your browser sends
       <strong>Global Privacy Control</strong> or <strong>Do Not Track</strong>, Orbit
-      records none of this. Nothing is counted in a private window either, because the
-      identifiers have nowhere to live. Both are honoured in the code, not just here.</p>
+      records none of this, and the code honours both. You can also switch counting off
+      yourself: <strong>You → Your data → Usage counts</strong>. That stops it on that device
+      and forgets its random identifiers.</p>
     <p><strong>How long</strong> — while you are signed in, these records are linked to
       your account and are <strong>deleted with it</strong>. Records from signed-out visits
       are not linked to any account and stay as counts. Orbit does not yet run an automatic
       expiry for them, and this page will be updated when it does rather than promising one
       now.</p>
+
+    <h2 id="iphone-app">The iPhone app</h2>
+    <p>
+      The iPhone app works with the same account and the same data described on this page.
+      It does not record the usage counts described above at all. It does not ask for
+      your location, contacts, photos, camera, or microphone, it does not read your
+      device's advertising identifier, and it does not track you across other apps or
+      websites. Its App Store privacy details list your email address, your account
+      identifier, and the content you enter, all used only to run the app.
+      Apple may separately share crash reports and app usage statistics with developers
+      if you have chosen to allow that in your iPhone's settings.
+    </p>
 
     <h2 id="processors">Services Orbit relies on</h2>
     <div class="legal__scroll">
@@ -172,6 +187,8 @@
           <tr><td>Supabase</td><td>Accounts, authentication, and the database holding your charts and readings. Also sends account emails such as password resets.</td></tr>
           <tr><td>Vercel</td><td>Hosting and serving the application.</td></tr>
           <tr><td>Geoapify</td><td>Birthplace lookup. Receives the place text you type, so it can return coordinates. It does not receive your identity or birth date.</td></tr>
+          <tr><td>Stripe</td><td>Payments for Orbit Pro, only if you subscribe on the website. Stripe receives your email and payment details directly; Orbit stores a Stripe customer reference and your plan status, never your card number. The iPhone app sells nothing.</td></tr>
+          <tr><td>Apple</td><td>Distributes the iPhone app through the App Store or TestFlight, under Apple's own privacy policy. Orbit does not receive your identity from Apple; see "The iPhone app" above for the optional crash reports.</td></tr>
           <tr><td>Swiss Ephemeris (Astrodienst)</td><td>Astronomical calculation software. It runs inside Orbit and sends nothing anywhere.</td></tr>
         </tbody>
       </table>
@@ -202,16 +219,19 @@
 
     <h2 id="who-can-see">Who can see your data</h2>
     <p>
-      <strong>Only you.</strong> Every table holding user data enforces ownership in the
-      database itself, so one account cannot read another's charts, readings, or
-      conversations — that is checked automatically with two separate test accounts, not
-      merely intended.
+      <strong>You, and nobody else using Orbit.</strong> Every table holding user data
+      enforces ownership in the database itself, so one account cannot read another's
+      charts, readings, or conversations, and that is tested with separate accounts. The
+      service providers above process data only to run Orbit, and the publisher looks at
+      account data only when you ask for help or the law requires it. No system is
+      perfectly secure; if a breach affecting your information ever happens, you will be
+      told as the law requires.
     </p>
 
     <h2 id="retention">How long it is kept</h2>
     <ul>
       <li>Your data is kept while your account exists.</li>
-      <li><strong>Deleting your account removes it permanently.</strong> There is no soft delete, no grace period, and no recovery window.</li>
+      <li><strong>Deleting your account removes it permanently.</strong> There is no soft delete, no grace period, and no recovery window. It also deletes the usage counts linked to your account and cancels any Orbit Pro subscription so you are not charged again.</li>
       <li>Reference data — planetary event tables, tarot card definitions — is not yours and is unaffected.</li>
     </ul>
     <p>
@@ -233,7 +253,7 @@
 
     <h2 id="deletion">Deleting your account</h2>
     <p>
-      In the app: <strong>More → Account → Delete account</strong>, then type
+      In the app: <strong>You → Account → Delete account</strong>, then type
       <code>DELETE</code> to confirm. It removes your account, saved charts and birth
       details, readings and history, Ask Orbit conversations, and preferences, and clears
       the copy your browser had cached. See
@@ -250,15 +270,29 @@
       <li>Delete your entire account permanently</li>
       <li>Ask a question, or request a copy of your data, at <a data-legal="supportEmail" href="#">not yet published</a></li>
     </ul>
-    <p>Depending on where you live, you may have further rights under local data protection law. Contact support and Orbit will honour them.</p>
+    <p>
+      Depending on where you live, the law may give you rights to see, correct, delete, or
+      take a copy of your personal information. Most of this you can do yourself above.
+      For anything else, write to support. Orbit may need to confirm the request comes from
+      the account holder, and will answer within the time the law sets.
+    </p>
+
+    <h2 id="legal-requests">When the law requires disclosure</h2>
+    <p>
+      Orbit may disclose information if a valid legal process requires it, or where it is
+      reasonably necessary to protect someone's safety or investigate abuse of the service.
+      Your information is stored and processed in the United States and wherever the
+      service providers above operate.
+    </p>
 
     <h2 id="children">Age</h2>
     <p>
       Orbit Axis is intended for people aged
       <span data-legal="minimumAge" data-legal-pending="(minimum age not yet set)">not yet published</span>
-      and over. It is not directed at children, and accounts are not knowingly created for
-      them. If you believe a child has created an account, contact support and it will be
-      removed.
+      and over. It is not directed at children, and Orbit does not knowingly collect
+      personal information from children under 13. If you
+      believe a child has created an account or that a child's details have been entered,
+      contact support and the information will be deleted.
     </p>
 
     <h2 id="changes">Changes to this policy</h2>

@@ -3169,7 +3169,11 @@ async function refreshBillingPanel() {
       detail.textContent = `Cancelled — Pro until ${new Date(b.endsAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.`;
     } else if (b.status === "past_due") {
       detail.hidden = false;
-      detail.textContent = "A payment didn't go through — update your card in Manage billing to keep Pro.";
+      // The iOS app links to no web purchase or billing page (Apple 3.1.1), so
+      // it must not point at "Manage billing", which it hides.
+      detail.textContent = native
+        ? "A payment for your plan didn't go through."
+        : "A payment didn't go through — update your card in Manage billing to keep Pro.";
     } else if (b.renewsAt) {
       detail.hidden = false;
       detail.textContent = `Renews ${new Date(b.renewsAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.`;

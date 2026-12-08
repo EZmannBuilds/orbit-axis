@@ -25,6 +25,22 @@
 const VISITOR_KEY = "orbit.analytics.visitor";
 const SESSION_KEY = "orbit.analytics.session";
 const LAST_DAY_KEY = "orbit.analytics.lastDay";
+// Set to "1" by the "Usage counts" switch under You → Your data. Kept on this
+// device only, like the other display preferences.
+const OPT_OUT_KEY = "orbit.analytics.optOut";
+
+/**
+ * The iPhone app records no usage counts at all (2026-12-08). Its App Store
+ * privacy details and PrivacyInfo.xcprivacy declare no Product Interaction
+ * data on that basis: turning counting on inside the app means changing both.
+ */
+function isNativeShell() {
+  try { return Boolean(window.Capacitor?.isNativePlatform?.()); } catch { return false; }
+}
+
+function optedOut() {
+  try { return localStorage.getItem(OPT_OUT_KEY) === "1"; } catch { return false; }
+}
 
 /**
  * Honouring the browser's own signal, not just Orbit's promises about itself.
@@ -125,7 +141,12 @@ function today() {
 }
 
 function start() {
-  if (privacySignalled()) return;
+  wireSwitch();
+  begin();
+}
+
+function begin() {
+  if (isNativeShell() || optedOut() || privacySignalled()) return;
 
   const visitorId = read(localStorage, VISITOR_KEY) || uuid();
   if (!store(localStorage, VISITOR_KEY, visitorId)) return;  // no storage, no counting
@@ -156,6 +177,38 @@ function start() {
   const day = today();
   if (lastDay && lastDay !== day) track("returning_session");
   store(localStorage, LAST_DAY_KEY, day);
+}
+
+/**
+ * The "Usage counts" switch. Turning it off stops counting from the next event
+ * and forgets this device's random identifiers; turning it back on starts a
+ * fresh visit. Hidden in the iPhone app, which never counts.
+ */
+function wireSwitch() {
+  const row = document.getElementById("analytics-optin-row");
+  const box = document.getElementById("analytics-optin");
+  if (!row || !box) return;
+  if (isNativeShell()) { row.hidden = true; return; }
+  row.hidden = false;
+  const signalled = privacySignalled();
+  box.checked = !signalled && !optedOut();
+  box.disabled = signalled;
+  const note = document.getElementById("analytics-optin-sub");
+  if (note && signalled) note.textContent = "Off: your browser sends a privacy signal, so nothing is counted.";
+  box.addEventListener("change", () => {
+    if (box.checked) {
+      try { localStorage.removeItem(OPT_OUT_KEY); } catch { /* ignore */ }
+      begin();
+    } else {
+      state.enabled = false;
+      try {
+        localStorage.setItem(OPT_OUT_KEY, "1");
+        localStorage.removeItem(VISITOR_KEY);
+        localStorage.removeItem(LAST_DAY_KEY);
+        sessionStorage.removeItem(SESSION_KEY);
+      } catch { /* ignore */ }
+    }
+  });
 }
 
 window.orbitTrack = track;

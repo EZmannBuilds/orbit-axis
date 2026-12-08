@@ -164,7 +164,9 @@ test("a visitor who sends Global Privacy Control produces no journey at all", ()
   assert.match(source, /doNotTrack/);
   // The refusal has to come before any identifier is created, or a visitor who
   // opted out would still be given a stable id.
-  const start = source.indexOf("function start()");
+  // 2026-12-08: start() now only wires the Usage counts switch and calls
+  // begin(), which is where counting (and the identifier) starts.
+  const start = source.indexOf("function begin()");
   const body = source.slice(start, source.indexOf("\n}", start));
   assert.ok(body.indexOf("privacySignalled()") < body.indexOf("VISITOR_KEY"),
     "the opt-out must be honoured before an identifier is minted");
