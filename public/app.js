@@ -12,6 +12,7 @@ import { sampleReadingHtml } from "./sample-reading.js";
 import { renderMoonSVG } from "./moon-phase.js";
 import { zodiacWheelSvg, placementsListHtml } from "./sky-wheel.js";
 import { mountSkyExplorer } from "./sky-explorer.js";
+import { mountTarotTrainer } from "./tarot-trainer.js";
 import {
   RELATIONSHIP_TYPES, RELATIONSHIP_LABELS, DEFAULT_FIRST_CHART_RELATIONSHIP,
   relationshipDisplay, chartInitials, validateName,
@@ -527,6 +528,9 @@ const WORKSPACES = [
   // under account settings said it was a preference. `tab: "home"` keeps Today
   // marked current on #tarot, so arriving there still says where you are.
   { id: "tarot", label: "Daily card", crumb: "A prompt, not a prediction", icon: "star", primary: false, tab: "home" },
+  // The trainer is a study tool, so it sits under Atlas and is NOT hidden by
+  // the Daily card switch: nobody meets it unless they walk into it.
+  { id: "tarot-study", label: "Tarot trainer", crumb: "Study and practise the deck", icon: "book-open-text", primary: false, tab: "symbol-atlas" },
   { id: "learn", label: "Learn", crumb: "Courses", icon: "book-open-text", primary: false, tab: "symbol-atlas", feature: "learn" },
   { id: "news", label: "News", crumb: "Verified articles", icon: "file-text", primary: false, tab: "more", feature: "news" },
 ];
@@ -1118,7 +1122,14 @@ function atlasHomeHtml(mod) {
     <div id="atlas-browse">
       <section class="atlas-block" aria-labelledby="atlas-browse-title">
         <h2 class="axis-section-title" id="atlas-browse-title">Browse the library</h2>
-        <div class="atlas-category-grid">${categories}</div>
+        <div class="atlas-category-grid">${categories}
+          <a class="atlas-category-card" href="#tarot-study">
+            <span class="atlas-category-card__glyph" aria-hidden="true">✶</span>
+            <span class="atlas-category-card__name">Tarot</span>
+            <span class="atlas-category-card__count">78 cards</span>
+            <span class="atlas-category-card__desc">Study every card, then practise naming them, reading their meanings, and finding their links to the sky.</span>
+          </a>
+        </div>
       </section>
       ${fromChart}
       <section class="atlas-block" aria-labelledby="atlas-featured-title">
@@ -1980,6 +1991,7 @@ function renderRoute() {
     else axisLoadHistory($("#history-scope")?.value || "active");
   }
   if (id === "tarot") enterTarot();
+  if (id === "tarot-study") enterTarotStudy();
   if (id === "settings") {
     const section = $("#settings-tarot");
     // Present only when the feature exists on this instance at all — a setting
@@ -6035,6 +6047,14 @@ async function tarotMotionRequestPermission() {
   }
   tarotMotionSync();
   return TILT.granted;
+}
+
+let tarotTrainer = null;
+function enterTarotStudy() {
+  const host = $("#tarot-study-root");
+  if (!host) return;
+  if (tarotTrainer) { tarotTrainer.refresh(); return; }
+  tarotTrainer = mountTarotTrainer(host, { load: () => get("/api/tarot/deck") });
 }
 
 function enterTarot() {

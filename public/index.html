@@ -41,6 +41,7 @@
   <link rel="stylesheet" href="/styles/compatibility.css" />
   <link rel="stylesheet" href="/styles/symbol-atlas.css" />
   <link rel="stylesheet" href="/styles/tarot.css" />
+  <link rel="stylesheet" href="/styles/tarot-trainer.css" />
   <link rel="stylesheet" href="/styles/motion.css" />
   <!-- Last, so its container corrections win over the base primitives. -->
   <link rel="stylesheet" href="/styles/native.css" />
@@ -209,7 +210,6 @@
             <div id="today-moon-body"></div>
           </section>
 
-
           <!-- ── The week ──────────────────────────────────────────────────
                Seven days ending today. Each one says whether Orbit Axis wrote
                you a reading that day, and tapping a day that has one opens it.
@@ -368,6 +368,22 @@
           <p class="atlas-status" id="atlas-status" role="status" aria-live="polite"></p>
 
           <div id="atlas-root"></div>
+        </section>
+
+        <!-- ══ TAROT TRAINER ══════════════════════════════════════════════
+             Study the deck and practise it (2026-12-11). Reached from Atlas
+             and from the Daily card. Everything below the head is drawn by
+             tarot-trainer.js from GET /api/tarot/deck; progress stays on the
+             device. Not gated on the Daily card switch: it is a study tool
+             someone walks into, not something pushed into their day. -->
+        <section class="workspace-panel" id="panel-tarot-study" role="region" aria-labelledby="tarot-study-title" hidden>
+          <div class="o-section-head">
+            <div class="o-section-head__text">
+              <h1 class="u-title sr-only-mobile" id="tarot-study-title" tabindex="-1">Tarot trainer</h1>
+              <p class="u-caption">Learn the 78 cards, then test yourself. Cards you miss come back more often.</p>
+            </div>
+          </div>
+          <div id="tarot-study-root"></div>
         </section>
 
         <!-- ══ CHART ═══════════════════════════════════════════════════════
@@ -938,7 +954,12 @@
               </div>
             </form>
           </section>
+
+          <div class="related-row">
+            <a class="related-row__link" href="#tarot-study">Study and practise all 78 cards</a>
+          </div>
         </section>
+
 
         <!-- ══ APPEARANCE ══════════════════════════════════════════════════ -->
         <section class="workspace-panel" id="panel-settings" role="region" aria-labelledby="settings-title" hidden>

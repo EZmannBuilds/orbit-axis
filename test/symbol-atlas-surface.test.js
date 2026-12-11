@@ -134,7 +134,11 @@ test("atlas routes carry no identifiers, coordinates, or birth data", () => {
   // Strip comments first: prose about hrefs is not a minted href.
   const code = block.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
   const hrefs = code.match(/href="#[^"]*"/g) || [];
+  // Fixed cross-links to other study surfaces are allowed by name: they carry
+  // no data at all, which is the property this test protects.
+  const CROSS_LINKS = new Set(['href="#tarot-study"']);
   for (const href of hrefs) {
+    if (CROSS_LINKS.has(href)) continue;
     assert.match(href, /^href="#symbol-atlas/, `atlas mints a non-atlas href: ${href}`);
     assert.ok(!/[?&=]/.test(href.slice(6)), `atlas href carries a query string: ${href}`);
   }

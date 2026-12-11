@@ -1,0 +1,187 @@
+/* Orbit Axis :: Tarot trainer (#tarot-study). Study grid, card detail, and
+   practice rounds. Built from the shared tokens; no colour of its own beyond
+   the right/wrong signals, which use the system's success and error tones. */
+
+#tarot-study-root { display: flex; flex-direction: column; gap: var(--space-md); }
+
+.tt-mono { font-family: var(--font-mono); }
+.tt-muted { color: var(--color-secondary); margin: 0 0 var(--space-sm); }
+.tt-kicker {
+  margin: 0 0 var(--space-xxs);
+  font-size: var(--type-fine); letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--color-muted);
+}
+.tt-label {
+  margin: var(--space-md) 0 var(--space-xs);
+  font-size: var(--type-caption); font-weight: var(--weight-semibold);
+  color: var(--color-secondary);
+}
+
+/* ── progress ── */
+.tt-progress { display: flex; flex-direction: column; gap: var(--space-xs); }
+.tt-progress__num { font-size: var(--type-caption); color: var(--color-secondary); }
+.tt-progress__num .tt-mono { color: var(--color-primary); font-size: var(--type-body); }
+.tt-bar { height: 6px; border-radius: var(--radius-pill); background: var(--color-surface-ghost); overflow: hidden; }
+.tt-bar > span { display: block; height: 100%; background: var(--color-accent); border-radius: inherit; transition: width var(--duration-fast, 200ms) var(--ease-standard, ease); }
+
+/* ── chips ── */
+.tt-chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.tt-chip { cursor: pointer; font: inherit; font-size: var(--type-caption); }
+.tt-chip[aria-pressed="true"] {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent-border);
+  color: var(--color-primary);
+  font-weight: var(--weight-semibold);
+}
+
+/* ── study grid ── */
+.tt-grid {
+  list-style: none; margin: var(--space-sm) 0 0; padding: 0;
+  display: grid; gap: var(--space-sm);
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+}
+@media (min-width: 720px) { .tt-grid { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); } }
+.tt-tile {
+  width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: var(--space-xxs);
+  padding: 0; border: none; background: none; color: inherit; cursor: pointer; text-align: left;
+  font: inherit;
+}
+.tt-tile:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 3px; border-radius: var(--radius-sm); }
+.tt-tile__name { font-size: var(--type-fine); line-height: 1.3; color: var(--color-primary); }
+.tt-tile__state { font-size: var(--type-micro); letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-muted); }
+.tt-state--learning { color: var(--color-warning); }
+.tt-state--known { color: var(--color-success); }
+
+.tt-card-img {
+  display: block; width: 100%; height: auto; aspect-ratio: 300 / 520;
+  object-fit: cover; border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  border: var(--border-width, 1px) solid var(--color-border);
+}
+.tt-card-img--blank {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: var(--space-xs); font-size: var(--type-fine); color: var(--color-secondary);
+}
+.tt-card-img--large { max-width: 260px; margin: 0 auto; }
+.tt-card-img--quiz { width: auto; max-width: 200px; max-height: min(38vh, 340px); margin: 0 auto; }
+.tt-card-img--thumb { width: 56px; flex: 0 0 56px; }
+
+/* ── detail ── */
+.tt-back { align-self: flex-start; margin-bottom: var(--space-sm); }
+.tt-detail { display: flex; flex-direction: column; }
+.tt-detail__layout { display: grid; gap: var(--space-lg); }
+@media (min-width: 720px) { .tt-detail__layout { grid-template-columns: 260px 1fr; align-items: start; } }
+.tt-detail__name { margin: 0 0 var(--space-xs); font-size: var(--type-lead); line-height: 1.15; }
+.tt-detail__name:focus { outline: none; }
+.tt-sky { margin: 0 0 var(--space-md); color: var(--color-secondary); }
+.tt-sky strong { color: var(--color-primary); font-weight: var(--weight-semibold); }
+.tt-meaning { margin-bottom: var(--space-md); }
+.tt-meaning h3 { margin: 0 0 var(--space-xxs); font-size: var(--type-caption); text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-muted); }
+.tt-meaning p { margin: 0 0 var(--space-xs); line-height: 1.55; }
+.tt-prompt { color: var(--color-secondary); font-style: italic; }
+.tt-corr {
+  border: var(--border-width, 1px) solid var(--color-border); border-radius: var(--radius-md);
+  padding: var(--space-sm) var(--space-md);
+}
+.tt-corr summary { cursor: pointer; font-weight: var(--weight-semibold); min-height: 28px; }
+.tt-corr ul { margin: var(--space-xs) 0; padding-left: 1.1em; }
+.tt-corr li { margin: var(--space-xxs) 0; }
+.tt-corr__title { margin: var(--space-xs) 0 0; color: var(--color-secondary); }
+.tt-corr__src { margin: var(--space-xs) 0 0; font-size: var(--type-fine); color: var(--color-muted); }
+.tt-pager { display: flex; justify-content: space-between; gap: var(--space-xs); margin-top: var(--space-lg); }
+.tt-pager .o-btn { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── practice ── */
+.tt-setup .tt-check { display: flex; align-items: center; gap: var(--space-xs); margin: var(--space-md) 0; min-height: 44px; }
+.tt-setup .tt-check input { width: 20px; height: 20px; accent-color: var(--color-accent); }
+.tt-start { width: 100%; }
+
+.tt-question { display: flex; flex-direction: column; gap: var(--space-sm); }
+.tt-q__stem { margin: 0; font-size: var(--type-tagline); line-height: 1.25; }
+.tt-q__stem:focus { outline: none; }
+.tt-q__prompt {
+  margin: 0; padding: var(--space-md);
+  border-left: 3px solid var(--color-accent-border);
+  background: var(--color-surface); border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  line-height: 1.55;
+}
+.tt-choices { display: grid; gap: var(--space-xs); }
+@media (min-width: 560px) { .tt-choices { grid-template-columns: 1fr 1fr; } }
+.tt-choice {
+  min-height: 52px; padding: var(--space-sm) var(--space-md);
+  font: inherit; text-align: left; color: var(--color-primary); cursor: pointer;
+  background: var(--color-surface); border: var(--border-width, 1px) solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--duration-fast, 200ms), background var(--duration-fast, 200ms);
+}
+.tt-choice:hover:not(:disabled) { border-color: var(--color-accent-border); }
+.tt-choice:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+.tt-choice:disabled { cursor: default; opacity: 0.55; }
+.tt-choice--right, .tt-choice--right:disabled { opacity: 1; border-color: var(--color-success); background: var(--color-success-soft); }
+.tt-choice--wrong, .tt-choice--wrong:disabled { opacity: 1; border-color: var(--color-error); background: color-mix(in srgb, var(--color-error) 14%, transparent); }
+
+.tt-feedback {
+  padding: var(--space-md); border-radius: var(--radius-lg);
+  background: var(--color-surface); border: var(--border-width, 1px) solid var(--color-border);
+  display: flex; flex-direction: column; gap: var(--space-sm);
+}
+.tt-feedback__verdict { margin: 0; font-weight: var(--weight-semibold); }
+.is-right .tt-feedback__verdict { color: var(--color-success); }
+.is-wrong .tt-feedback__verdict { color: var(--color-error); }
+.tt-feedback__card { display: flex; gap: var(--space-sm); align-items: flex-start; }
+.tt-feedback__card p { margin: 0; color: var(--color-secondary); line-height: 1.5; font-size: var(--type-caption); }
+
+.tt-summary__score { margin: 0; font-size: var(--type-display); line-height: 1; }
+.tt-summary__score:focus { outline: none; }
+.tt-missed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
+.tt-missed__item {
+  width: 100%; display: flex; align-items: center; gap: var(--space-sm);
+  padding: var(--space-xs); font: inherit; color: inherit; text-align: left; cursor: pointer;
+  background: none; border: var(--border-width, 1px) solid var(--color-border); border-radius: var(--radius-md);
+}
+.tt-summary__actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-md); }
+.tt-empty { display: flex; flex-direction: column; gap: var(--space-sm); align-items: flex-start; }
+
+/* A picture question must not print its own answer. Waite-Smith trumps and
+   court cards carry their name in a strip across the bottom ~12% of the plate
+   and a numeral across the top; this crops both (8% off the top, 13% off the
+   bottom) so only the drawing is left to recognise. Pips have no title and
+   lose nothing that matters. */
+.tt-card-img--masked {
+  aspect-ratio: 464 / 632;
+  object-fit: cover;
+  object-position: 50% 38%;
+}
+
+/* ── progress by skill (2026-12-11, after review) ── */
+.tt-skills { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); }
+.tt-skill { display: flex; flex-direction: column; gap: var(--space-xxs); min-width: 0; }
+.tt-skill dt { font-size: var(--type-fine); color: var(--color-muted); }
+.tt-skill dd { margin: 0; font-size: var(--type-caption); color: var(--color-secondary); }
+.tt-skill dd .tt-mono { color: var(--color-primary); font-size: var(--type-body); }
+.tt-due { margin: var(--space-xs) 0 0; font-size: var(--type-caption); color: var(--color-secondary); }
+.tt-due strong { color: var(--color-primary); }
+
+.tt-modes { margin-bottom: var(--space-xs); }
+
+.tt-skillline { display: flex; flex-wrap: wrap; gap: var(--space-xxs) var(--space-xs); margin: 0 0 var(--space-sm); }
+.tt-skillchip { font-size: var(--type-fine); color: var(--color-muted); }
+.tt-skillchip.tt-state--learning { color: var(--color-warning); }
+.tt-skillchip.tt-state--known { color: var(--color-success); }
+.tt-note { font-size: var(--type-fine); color: var(--color-muted); margin-top: var(--space-xs); }
+
+/* ── compare one rank across the suits ── */
+.tt-compare__ask { margin: var(--space-sm) 0; color: var(--color-secondary); font-style: italic; }
+.tt-compare { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-md); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 900px) { .tt-compare { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tt-compare__card { display: flex; flex-direction: column; gap: var(--space-xs); min-width: 0; }
+.tt-compare__open {
+  display: flex; flex-direction: column; gap: var(--space-xxs); align-items: stretch;
+  padding: 0; border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.tt-compare__open:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 3px; border-radius: var(--radius-sm); }
+.tt-compare__name { font-weight: var(--weight-semibold); font-size: var(--type-caption); }
+.tt-compare__meaning { margin: 0; font-size: var(--type-fine); line-height: 1.5; color: var(--color-secondary); }
+
+/* A reversed recall card is shown the way it would land on the table. */
+.tt-card-img--reversed { transform: rotate(180deg); }
