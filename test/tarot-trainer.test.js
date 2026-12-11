@@ -75,7 +75,7 @@ test("every question has four distinct choices including the answer", async () =
   const { cards } = await deck();
   const rand = seeded(7);
   for (const c of cards) {
-    for (const kind of ["picture", "meaning", "sky"]) {
+    for (const kind of ["picture", "means", "meaning", "sky"]) {
       for (let i = 0; i < 3; i++) {
         const q = buildQuestion(kind, c, cards, { reversals: true, rand });
         if (kind === "sky" && !c.correspondence?.astrology) { assert.equal(q, null); continue; }
@@ -86,6 +86,32 @@ test("every question has four distinct choices including the answer", async () =
       }
     }
   }
+});
+
+test("'what does this card mean' shows the card and offers four meanings, none naming its card", async () => {
+  const { cards } = await deck();
+  const rand = seeded(13);
+  for (const c of cards) {
+    for (const reversals of [false, true]) {
+      const q = buildQuestion("means", c, cards, { reversals, rand });
+      assert.equal(q.skill, "meaning");
+      assert.equal(q.image, c.image, "the card is shown");
+      assert.equal(new Set(q.choices.map((x) => x.label)).size, 4, c.slug);
+      const right = q.choices.find((x) => x.id === q.answer);
+      const text = q.reversed ? c.reversed_meaning : c.upright_meaning;
+      assert.ok(text.startsWith(right.label.replace(/^This card/, "")) || maskMeaning(text, c).startsWith(right.label), c.slug);
+      for (const ch of q.choices) {
+        const owner = cards.find((x) => x.slug === ch.id);
+        assert.ok(!ch.label.includes(owner.name), `${ch.label} names ${owner.name}`);
+      }
+    }
+  }
+});
+
+test("match-the-meaning answers carry the card pictures", async () => {
+  const { cards } = await deck();
+  const q = buildQuestion("meaning", cards[10], cards, { rand: seeded(3) });
+  assert.ok(q.choices.every((x) => x.image?.url));
 });
 
 test("recall questions have no choices and are graded against the meaning skill", async () => {

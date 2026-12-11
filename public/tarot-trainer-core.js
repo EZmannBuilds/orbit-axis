@@ -27,8 +27,8 @@ export const INTERVAL_DAYS = Object.freeze([0, 1, 3, 7, 21]);
 export const SKILLS = Object.freeze(["picture", "meaning", "sky"]);
 export const SKILL_LABEL = Object.freeze({ picture: "Pictures", meaning: "Meanings", sky: "Sky links" });
 
-export const QUESTION_KINDS = Object.freeze(["picture", "meaning", "recall", "sky"]);
-export const SKILL_OF_KIND = Object.freeze({ picture: "picture", meaning: "meaning", recall: "meaning", sky: "sky" });
+export const QUESTION_KINDS = Object.freeze(["picture", "means", "meaning", "recall", "sky"]);
+export const SKILL_OF_KIND = Object.freeze({ picture: "picture", means: "meaning", meaning: "meaning", recall: "meaning", sky: "sky" });
 
 export const GROUPS = Object.freeze([
   { id: "all", label: "Whole deck" },
@@ -203,6 +203,11 @@ export function maskMeaning(text, card) {
   return out;
 }
 
+/** The opening sentence of a meaning: the deck's own one-line gist. */
+export function gist(text) {
+  return String(text ?? "").split(/(?<=[.!?])\s+/)[0];
+}
+
 /* ── comparing across suits ─────────────────────────────────────────────── */
 
 /** The rank of a minor card, as its word ("Two", "Queen"). */
@@ -236,6 +241,23 @@ export function buildQuestion(kind, card, cards, { reversals = false, rand = Mat
     };
   }
 
+  // The card is shown; the choices are four meanings, each the opening
+  // sentence of that card's own approved text, masked so no choice names
+  // its card.
+  if (kind === "means") {
+    const reversed = reversals && Boolean(card.reversed_meaning) && rand() < 0.4;
+    const field = reversed ? "reversed_meaning" : "upright_meaning";
+    const wrong = distractors(card, cards.filter((c) => c[field]), 3, rand);
+    return {
+      kind, skill, card, reversed,
+      stem: reversed ? `What does ${card.name} mean reversed?` : `What does ${card.name} mean?`,
+      prompt: null,
+      image: card.image,
+      choices: shuffle([card, ...wrong], rand).map((c) => ({ id: c.slug, label: gist(maskMeaning(c[field], c)) })),
+      answer: card.slug,
+    };
+  }
+
   if (kind === "meaning") {
     const reversed = reversals && Boolean(card.reversed_meaning) && rand() < 0.4;
     const text = reversed ? card.reversed_meaning : card.upright_meaning;
@@ -245,7 +267,8 @@ export function buildQuestion(kind, card, cards, { reversals = false, rand = Mat
       stem: reversed ? "Which card, reversed, reads like this?" : "Which card reads like this?",
       prompt: maskMeaning(text, card),
       image: null,
-      choices: shuffle([card, ...wrong], rand).map((c) => ({ id: c.slug, label: c.name })),
+      // Answers are the cards themselves, picture and name.
+      choices: shuffle([card, ...wrong], rand).map((c) => ({ id: c.slug, label: c.name, image: c.image ?? null })),
       answer: card.slug,
     };
   }

@@ -14,6 +14,7 @@ import {
 
 const KIND_LABEL = {
   picture: "Name the picture",
+  means: "What it means",
   meaning: "Match the meaning",
   recall: "Recall, no choices",
   sky: "Sky links",
@@ -56,7 +57,7 @@ export function mountTarotTrainer(host, { load }) {
   const S = {
     cards: [], progress: loadProgress(),
     view: "study", studyMode: "cards", group: "all", rank: "Two", detail: null,
-    setup: { group: "all", kinds: ["picture", "meaning", "sky"], reversals: false, size: 10 },
+    setup: { group: "all", kinds: ["picture", "means", "meaning", "sky"], reversals: false, size: 10 },
     round: null, // { questions, index, answered: null|choiceId, revealed: bool, results: [] }
     error: null, loading: true,
   };
@@ -274,18 +275,19 @@ export function mountTarotTrainer(host, { load }) {
     const answerLabel = q.choices.find((c) => c.id === q.answer)?.label ?? q.card.name;
     return `<section class="tt-question" aria-labelledby="tt-q-stem">
       ${head}
-      ${q.image ? `<div class="tt-q__art">${imgHtml(q.card, `tt-card-img tt-card-img--quiz${q.kind === "picture" ? " tt-card-img--masked" : ""}`, { eager: true })}</div>` : ""}
+      ${q.image ? `<div class="tt-q__art">${imgHtml(q.card, `tt-card-img tt-card-img--quiz${q.kind === "picture" ? " tt-card-img--masked" : ""}${q.reversed ? " tt-card-img--reversed" : ""}`, { eager: true })}</div>` : ""}
       ${q.prompt ? `<blockquote class="tt-q__prompt">${esc(q.prompt)}</blockquote>` : ""}
-      <div class="tt-choices">
+      <div class="tt-choices${q.choices.some((c) => c.image) ? " tt-choices--cards" : ""}${q.kind === "means" ? " tt-choices--long" : ""}">
         ${q.choices.map((c) => {
           let state = "";
           if (done && c.id === q.answer) state = "tt-choice--right";
           else if (done && c.id === R.answered) state = "tt-choice--wrong";
-          return `<button type="button" class="tt-choice ${state}" data-tt="answer" data-id="${esc(c.id)}" ${done ? "disabled" : ""}>${esc(c.label)}</button>`;
+          const art = c.image ? imgHtml({ name: c.label, image: c.image }, "tt-card-img tt-choice__img", { eager: true }) : "";
+          return `<button type="button" class="tt-choice ${state}" data-tt="answer" data-id="${esc(c.id)}" ${done ? "disabled" : ""}>${art}<span>${esc(c.label)}</span></button>`;
         }).join("")}
       </div>
       ${done ? `<div class="tt-feedback ${right ? "is-right" : "is-wrong"}">
-        <p class="tt-feedback__verdict">${right ? "Right." : `Not quite. It's ${esc(answerLabel)}.`}</p>
+        <p class="tt-feedback__verdict">${right ? "Right." : q.kind === "means" ? "Not quite. The highlighted answer is the one." : `Not quite. It's ${esc(answerLabel)}.`}</p>
         <div class="tt-feedback__card">
           ${imgHtml(q.card, "tt-card-img tt-card-img--thumb")}
           <p><strong>${esc(q.card.name)}${q.reversed ? ", reversed" : ""}.</strong> ${esc(meaning)}</p>
@@ -349,7 +351,7 @@ export function mountTarotTrainer(host, { load }) {
       saveProgress(S.progress);
       render();
       if (q.kind !== "recall") {
-        say(correct ? "Right." : `Not quite. The answer is ${q.choices.find((c) => c.id === q.answer)?.label ?? q.card.name}.`);
+        say(correct ? "Right." : `Not quite. The answer is ${q.kind === "means" ? "the highlighted meaning" : q.choices.find((c) => c.id === q.answer)?.label ?? q.card.name}.`);
       }
       focusFirst("#tt-next");
       return;

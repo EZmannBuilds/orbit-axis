@@ -185,3 +185,13 @@
 
 /* A reversed recall card is shown the way it would land on the table. */
 .tt-card-img--reversed { transform: rotate(180deg); }
+
+/* Answers that are cards show the card: a 2x2 of pictures with names. */
+.tt-choices--cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 720px) { .tt-choices--cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tt-choices--cards .tt-choice { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); text-align: center; padding: var(--space-xs); }
+.tt-choice__img { max-width: 96px; pointer-events: none; }
+.tt-choices--cards .tt-choice span { font-size: var(--type-caption); }
+/* Meanings are sentences: one per row, never squeezed into two columns. */
+.tt-choices--long { grid-template-columns: 1fr; }
+.tt-choices--long .tt-choice { line-height: 1.4; }
